@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { supabase } from '../../services/supabaseClient.js';
+import { temucosasNews } from '../../data/temucosasNews';
 import { getNews } from '../../services/socialApi.js';
 
 export async function getStaticPaths() {
@@ -11,7 +12,7 @@ export async function getStaticPaths() {
 
   const defaultNews = getNews();
 
-  const allNews = newsList && newsList.length > 0
+  const existingNews = newsList && newsList.length > 0
     ? newsList.map((news: any) => {
         const d = new Date(news.created_at);
         const formattedDate = d.toLocaleDateString('es-CL', {
@@ -34,6 +35,8 @@ export async function getStaticPaths() {
         };
       })
     : defaultNews;
+
+  const allNews = [temucosasNews, ...existingNews.filter((news: any) => news.slug !== temucosasNews.slug)];
 
   return allNews.map((news: any) => ({
     params: { slug: news.slug },
@@ -84,8 +87,11 @@ const { news } = Astro.props;
       <div class="w-full rounded-2xl overflow-hidden border border-white/5 shadow-2xl relative bg-slate-950 mb-10 md:mb-14">
         <img 
           src={news.image} 
-          alt={news.title} 
-          class="w-full h-auto max-h-[500px] object-cover object-center"
+          alt={news.imageAlt || news.title}
+          class:list={[
+            "w-full h-auto object-center",
+            news.slug === temucosasNews.slug ? "max-h-[680px] object-contain" : "max-h-[500px] object-cover",
+          ]}
         />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/20 to-transparent"></div>
       </div>
@@ -93,9 +99,37 @@ const { news } = Astro.props;
 
     <!-- Content -->
     <div class="max-w-3xl mx-auto">
-      <div class="text-slate-300 font-light leading-relaxed text-base md:text-lg whitespace-pre-line space-y-6">
-        {news.content}
-      </div>
+      {news.sections ? (
+        <div class="space-y-10 text-slate-300 leading-relaxed md:text-lg">
+          {news.sections.map(section => (
+            <section class="space-y-4">
+              {section.heading && <h2 class="font-title text-2xl font-bold text-white">{section.heading}</h2>}
+              {section.image && (
+                <img src={section.image.src} alt={section.image.alt} width="1600" height="900"
+                  loading="lazy" class="h-auto w-full rounded-xl" />
+              )}
+              {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+              {section.links && (
+                <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                  {section.links.map(link => (
+                    <li><a href={link.href} class="text-gold-bruna underline underline-offset-4">{link.label}</a></li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+          <details class="rounded-xl border border-white/10 bg-slate-900/60 p-5">
+            <summary class="cursor-pointer font-semibold text-white">Los {news.nominees.length} nominados en «Artista, músico o banda»</summary>
+            <ol class="mt-4 grid list-decimal gap-x-10 gap-y-2 pl-6 text-sm sm:grid-cols-2">
+              {news.nominees.map(name => <li class:list={{ 'font-bold text-gold-bruna': name === 'Banda Bruna' }}>{name}</li>)}
+            </ol>
+          </details>
+        </div>
+      ) : (
+        <div class="text-slate-300 font-light leading-relaxed text-base md:text-lg whitespace-pre-line space-y-6">
+          {news.content}
+        </div>
+      )}
 
       <!-- Galería de Fotos (Slider) -->
       {news.gallery && news.gallery.length > 0 && (

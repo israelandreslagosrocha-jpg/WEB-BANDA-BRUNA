@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { supabase } from '../services/supabaseClient.js';
+import { temucosasNews } from '../data/temucosasNews';
 import { getNews } from '../services/socialApi.js';
 
 // Cargar noticias publicadas desde Supabase, ordenadas por fecha descendente
@@ -20,7 +21,7 @@ const defaultNews = getNews().map(item => ({
   publishedAt: item.publishedAt
 }));
 
-const newsList = dbNews && dbNews.length > 0
+const existingNews = dbNews && dbNews.length > 0
   ? dbNews.map((item: any) => {
       const d = new Date(item.created_at);
       const formattedDate = d.toLocaleDateString('es-CL', {
@@ -40,6 +41,8 @@ const newsList = dbNews && dbNews.length > 0
       };
     })
   : defaultNews;
+
+const newsList = [temucosasNews, ...existingNews.filter(item => item.slug !== temucosasNews.slug)];
 ---
 
 <Layout title="Noticias | Banda Bruna - Blog y Novedades Oficiales" description="Entérate de las últimas noticias sobre Banda Bruna: nuevos lanzamientos, colaboraciones musicales, hitos y giras de conciertos.">
@@ -60,8 +63,11 @@ const newsList = dbNews && dbNews.length > 0
               <div class="w-full md:w-56 h-48 md:h-auto overflow-hidden rounded-lg shrink-0 relative bg-slate-950">
                 <img
                   src={news.image}
-                  alt={news.title}
-                  class="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500"
+                  alt={'imageAlt' in news ? news.imageAlt : news.title}
+                  class:list={[
+                    "w-full h-full object-center group-hover:scale-103 transition-transform duration-500",
+                    news.slug === temucosasNews.slug ? "object-contain" : "object-cover",
+                  ]}
                   loading="lazy"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 to-transparent"></div>
