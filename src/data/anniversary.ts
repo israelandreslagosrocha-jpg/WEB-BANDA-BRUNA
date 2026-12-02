@@ -22,7 +22,16 @@ export const anniversary = {
   flyer: '',
   ticketUrl: 'https://www.passline.com/eventos/aniversario-banda-bruna',
   ticketLabel: 'COMPRA TUS ENTRADAS AQUÍ',
-  greetings: [] as Greeting[],
+  greetings: [
+    {
+      name: 'Bernabé Cuevas',
+      videoUrl: 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1796169721/Saludo_Bernabe_Cuevas_xsjtoq.mp4',
+    },
+    {
+      name: 'Mago Thomas',
+      videoUrl: 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1796169721/Saludo_Mago_Thomas_nhnkoz.mp4',
+    },
+  ] as Greeting[],
   updates: [
     {
       title: 'Anuncio oficial de la Fiesta Aniversario',

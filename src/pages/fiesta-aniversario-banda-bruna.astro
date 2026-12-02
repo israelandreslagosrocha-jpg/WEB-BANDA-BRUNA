@@ -91,17 +91,26 @@ const countdownUnits = [
       <section id="videos-saludos" class="scroll-mt-24" aria-labelledby="greetings-title">
         <h2 id="greetings-title" class="font-title text-3xl font-bold">Videos de saludos</h2>
         {anniversary.greetings.length ? (
-          <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {anniversary.greetings.map(({ name, youtubeId, videoUrl }) => (
-              <article class="overflow-hidden rounded-2xl border border-white/15">
+          <div id="greetings-carousel" class="mx-auto mt-5 max-w-2xl">
+            {anniversary.greetings.map(({ name, youtubeId, videoUrl }, index) => (
+              <article data-greeting-slide hidden={index !== 0} class="overflow-hidden rounded-2xl border border-white/15">
                 {youtubeId ? (
-                  <iframe class="aspect-video w-full" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`} title={`Saludo de ${name}`} loading="lazy" allowfullscreen></iframe>
+                  <iframe class="block aspect-[4/3] w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`} title={`Saludo de ${name}`} loading="lazy" allowfullscreen></iframe>
                 ) : (
-                  <video src={videoUrl} controls playsinline preload="none" aria-label={`Saludo de ${name}`} class="aspect-video w-full bg-black"></video>
+                  <video src={videoUrl} controls playsinline preload="none" aria-label={`Saludo de ${name}`} class="block aspect-[4/3] w-full bg-black object-contain"></video>
                 )}
                 <h3 class="p-4 font-bold">{name}</h3>
               </article>
             ))}
+            {anniversary.greetings.length > 1 && (
+              <div hidden data-greeting-navigation class="mt-4">
+                <div class="flex items-center justify-between gap-3">
+                  <button type="button" data-greeting-step="-1" class="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-semibold hover:bg-white/10">← Anterior</button>
+                  <span data-greeting-position role="status" class="text-sm tabular-nums text-slate-300">1 de {anniversary.greetings.length}</span>
+                  <button type="button" data-greeting-step="1" class="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-semibold hover:bg-white/10">Siguiente →</button>
+                </div>
+              </div>
+            )}
           </div>
         ) : <p class="mt-3 text-slate-300">Aquí compartiremos los saludos en video de artistas y amigos de la banda.</p>}
       </section>
@@ -135,6 +144,30 @@ const countdownUnits = [
 
 <script>
   import { anniversary } from '../data/anniversary';
+
+  const carousel = document.getElementById('greetings-carousel');
+  const slides = carousel?.querySelectorAll<HTMLElement>('[data-greeting-slide]');
+  const navigation = carousel?.querySelector<HTMLElement>('[data-greeting-navigation]');
+  const position = carousel?.querySelector('[data-greeting-position]');
+
+  if (slides && navigation && position) {
+    let current = 0;
+    navigation.hidden = false;
+    navigation.querySelectorAll<HTMLButtonElement>('[data-greeting-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const previous = slides[current];
+        previous.querySelector('video')?.pause();
+        // Reload the embed when leaving its slide to stop playback.
+        const embed = previous.querySelector('iframe');
+        if (embed) embed.src = embed.src;
+        previous.hidden = true;
+
+        current = (current + Number(button.dataset.greetingStep) + slides.length) % slides.length;
+        slides[current].hidden = false;
+        position.textContent = `${current + 1} de ${slides.length}`;
+      });
+    });
+  }
 
   const countdown = document.getElementById('anniversary-countdown');
   const dateStatus = document.getElementById('anniversary-date-status');
