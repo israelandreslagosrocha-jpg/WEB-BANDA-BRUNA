@@ -31,6 +31,10 @@ export const anniversary = {
       name: 'Mago Thomas',
       videoUrl: 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1796169721/Saludo_Mago_Thomas_nhnkoz.mp4',
     },
+    {
+      name: 'Vicente Baeza',
+      videoUrl: 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1796482354/Saludo_Vicente_Baeza_jlppqv.mp4',
+    },
   ] as Greeting[],
   updates: [
     {
