@@ -380,7 +380,10 @@ const getGoogleCalendarUrl = (event: any) => {
 
       <!-- Reproductor de Video con Flechas de Carrusel -->
       <div class="relative aspect-video bg-black flex items-center justify-center group">
-        <video id="event-video-player" controls class="w-full h-full object-contain"></video>
+        <video id="event-video-player" controls playsinline class="w-full h-full object-contain"></video>
+        <iframe id="event-youtube-player" hidden class="w-full h-full"
+          title="Resumen del evento en YouTube" allow="autoplay; encrypted-media; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
         <!-- Botones de carrusel -->
         <button id="prev-event-video" type="button" aria-label="Video anterior" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/75 hover:bg-gold-bruna hover:text-black text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 z-20 shadow-lg font-bold">
@@ -403,6 +406,8 @@ const getGoogleCalendarUrl = (event: any) => {
           <span>🎬</span>
           <span id="event-video-caption" class="font-medium text-white truncate max-w-xs">Cobertura oficial del concierto en vivo</span>
         </div>
+        <a id="event-youtube-link" hidden target="_blank" rel="noopener noreferrer"
+          class="text-xs font-bold text-gold-bruna underline">Ver en YouTube</a>
         <a 
           id="event-video-gallery-btn"
           href="/galeria" 
@@ -415,10 +420,14 @@ const getGoogleCalendarUrl = (event: any) => {
   </div>
 
   <script>
+    import { detectPlatform, extractYouTubeId } from '../services/videoMetaFetcher.js';
+
     function setupEventVideoModal() {
       const modal = document.getElementById('event-video-modal');
       const modalCard = document.getElementById('event-video-modal-card');
-      const player = document.getElementById('event-video-player') as HTMLVideoElement;
+      const player = document.querySelector<HTMLVideoElement>('#event-video-player');
+      const youtube = document.querySelector<HTMLIFrameElement>('#event-youtube-player');
+      const youtubeLink = document.querySelector<HTMLAnchorElement>('#event-youtube-link');
       const titleEl = document.getElementById('event-video-modal-title');
       const captionEl = document.getElementById('event-video-caption');
       const counterEl = document.getElementById('event-video-counter');
@@ -427,7 +436,7 @@ const getGoogleCalendarUrl = (event: any) => {
       const prevBtn = document.getElementById('prev-event-video');
       const nextBtn = document.getElementById('next-event-video');
 
-      if (!modal || !player) return;
+      if (!modal || !player || !youtube || !youtubeLink) return;
 
       const pastVideos = [
         {
@@ -453,18 +462,41 @@ const getGoogleCalendarUrl = (event: any) => {
       ];
 
       let currentVideoIdx = 0;
+      let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
-      function updateVideoSlide(idx: number) {
+      function stopPlayback() {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        youtube.removeAttribute('src');
+      }
+
+      function updateVideoSlide(idx: number, galleryUrl?: string) {
         currentVideoIdx = (idx + pastVideos.length) % pastVideos.length;
         const v = pastVideos[currentVideoIdx];
-        player.pause();
-        player.src = v.url;
+        stopPlayback();
+        const url = v.url.trim();
+        const isYouTube = detectPlatform(url) === 'youtube'
+          || /^https:\/\/(?:www\.)?youtube-nocookie\.com\//i.test(url);
+        const youtubeId = isYouTube ? extractYouTubeId(url) : null;
+        player.hidden = isYouTube;
+        youtube.hidden = !youtubeId;
+        youtubeLink.hidden = !isYouTube;
+        if (isYouTube) {
+          youtubeLink.href = url;
+          if (youtubeId) {
+            youtube.title = v.title;
+            youtube.src = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1`;
+          }
+        } else {
+          player.src = url;
+          player.play().catch(() => {});
+        }
         if (counterEl) counterEl.textContent = `Video ${currentVideoIdx + 1} de ${pastVideos.length}`;
         if (captionEl) captionEl.textContent = v.title;
         if (galleryBtn && (v as any).galleryUrl) {
-          galleryBtn.href = (v as any).galleryUrl;
+          galleryBtn.href = galleryUrl || v.galleryUrl;
         }
-        player.play().catch(() => {});
       }
 
       function openModal(videoUrl: string, title: string, galleryUrl?: string) {
@@ -477,30 +509,24 @@ const getGoogleCalendarUrl = (event: any) => {
           currentVideoIdx = 0;
         }
 
-        const v = pastVideos[currentVideoIdx];
-        player.src = v.url;
         if (titleEl) titleEl.textContent = title || 'Resumen de Show';
-        if (captionEl) captionEl.textContent = v.title;
-        if (counterEl) counterEl.textContent = `Video ${currentVideoIdx + 1} de ${pastVideos.length}`;
-        if (galleryBtn) {
-          galleryBtn.href = galleryUrl || (v as any).galleryUrl || '/galeria';
-        }
 
+        clearTimeout(closeTimer);
         modal.classList.remove('hidden');
         setTimeout(() => {
           modal.classList.remove('opacity-0');
           if (modalCard) modalCard.classList.remove('scale-95');
         }, 10);
-        player.play().catch(() => {});
+        updateVideoSlide(currentVideoIdx, galleryUrl);
       }
 
       function closeModal() {
         modal.classList.add('opacity-0');
         if (modalCard) modalCard.classList.add('scale-95');
-        setTimeout(() => {
+        stopPlayback();
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
           modal.classList.add('hidden');
-          player.pause();
-          player.src = '';
         }, 300);
       }
 

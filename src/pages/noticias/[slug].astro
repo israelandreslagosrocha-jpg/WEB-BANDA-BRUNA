@@ -1,50 +1,55 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { supabase } from '../../services/supabaseClient.js';
-import { temucosasNews } from '../../data/temucosasNews';
+import { temucosasNews, temucosasNewsDraft } from '../../data/temucosasNews';
 import { getNews } from '../../services/socialApi.js';
 
-export async function getStaticPaths() {
+export const prerender = false;
+
+async function loadNews(slug: string | undefined) {
   const { data: newsList } = await supabase
     .from('noticias')
     .select('*')
     .eq('publicado', true);
 
-  const defaultNews = getNews();
+  const row = newsList?.find(item => item.slug === slug);
+  const savedNews = row && {
+    id: row.id,
+    slug: row.slug,
+    title: row.titulo,
+    summary: row.resumen || '',
+    content: row.contenido || '',
+    image: row.imagen_principal || (slug === temucosasNews.slug ? temucosasNews.image : '/assets/images/default_news.webp'),
+    category: row.enlace_externo ? 'Externo' : 'Noticia',
+    publishedAt: new Date(row.created_at).toLocaleDateString('es-CL', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }),
+    gallery: row.gallery || [],
+    videos: row.videos || []
+  };
 
-  const existingNews = newsList && newsList.length > 0
-    ? newsList.map((news: any) => {
-        const d = new Date(news.created_at);
-        const formattedDate = d.toLocaleDateString('es-CL', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        });
+  if (slug !== temucosasNews.slug && !savedNews && !newsList?.some(item => item.slug !== temucosasNews.slug)) {
+    return getNews().find(item => item.slug === slug);
+  }
+  if (slug !== temucosasNews.slug) return savedNews;
+  if (!savedNews) return temucosasNews;
 
-        return {
-          id: news.id,
-          slug: news.slug,
-          title: news.titulo,
-          summary: news.resumen || '',
-          content: news.contenido || '',
-          image: news.imagen_principal || '/assets/images/default_news.webp',
-          category: news.enlace_externo ? 'Externo' : 'Noticia',
-          publishedAt: formattedDate,
-          gallery: news.gallery || [],
-          videos: news.videos || []
-        };
-      })
-    : defaultNews;
-
-  const allNews = [temucosasNews, ...existingNews.filter((news: any) => news.slug !== temucosasNews.slug)];
-
-  return allNews.map((news: any) => ({
-    params: { slug: news.slug },
-    props: { news },
-  }));
+  return {
+    ...temucosasNews,
+    title: savedNews.title,
+    summary: savedNews.summary,
+    image: savedNews.image,
+    imageAlt: savedNews.image === temucosasNews.image ? temucosasNews.imageAlt : savedNews.title,
+    content: savedNews.content,
+    hasEditedContent: savedNews.content !== temucosasNewsDraft.contenido,
+  };
 }
 
-const { news } = Astro.props;
+const news: any = await loadNews(Astro.params.slug);
+if (!news) return new Response(null, { status: 404 });
+
 ---
 
 <Layout 
@@ -101,14 +106,15 @@ const { news } = Astro.props;
     <div class="max-w-3xl mx-auto">
       {news.sections ? (
         <div class="space-y-10 text-slate-300 leading-relaxed md:text-lg">
-          {news.sections.map(section => (
+          {news.hasEditedContent && <div class="whitespace-pre-line">{news.content}</div>}
+          {news.sections.filter(section => !news.hasEditedContent || section.image || section.links?.length).map(section => (
             <section class="space-y-4">
-              {section.heading && <h2 class="font-title text-2xl font-bold text-white">{section.heading}</h2>}
+              {!news.hasEditedContent && section.heading && <h2 class="font-title text-2xl font-bold text-white">{section.heading}</h2>}
               {section.image && (
                 <img src={section.image.src} alt={section.image.alt} width="1600" height="900"
                   loading="lazy" class="h-auto w-full rounded-xl" />
               )}
-              {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+              {!news.hasEditedContent && section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
               {section.links && (
                 <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
                   {section.links.map(link => (

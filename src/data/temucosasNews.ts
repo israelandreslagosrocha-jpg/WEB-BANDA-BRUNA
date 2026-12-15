@@ -63,3 +63,13 @@ export const temucosasNews = {
     'Novena rumbera',
   ],
 };
+
+export const temucosasNewsDraft = {
+  titulo: temucosasNews.title,
+  slug: temucosasNews.slug,
+  resumen: temucosasNews.summary,
+  contenido: temucosasNews.sections
+    .flatMap(({ heading, paragraphs }) => heading ? [heading, ...paragraphs] : paragraphs)
+    .join('\n\n'),
+  imagen_principal: temucosasNews.image,
+};

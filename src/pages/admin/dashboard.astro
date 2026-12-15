@@ -790,10 +790,11 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" is:inline></script>
 
   <script>
+    import { temucosasNewsDraft } from '../../data/temucosasNews';
     import { anniversary } from '../../data/anniversary';
     import { supabase } from '../../services/supabaseClient.js';
     import { memberFor } from '../../modules/intranet/members.js';
-    import { escapeHtml, safeRating } from '../../utils/escapeHtml.js';
+    import { escapeHtml, safeRating, safeWebUrl } from '../../utils/escapeHtml.js';
 
     let loggedInUserEmail = '';
     let stageElements = [] as any[];
@@ -1003,23 +1004,22 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           return;
         }
 
-        if (data.length === 0) {
-          listDiv.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">No hay noticias registradas. Haz clic en "Nueva Noticia" para empezar.</p>';
-          return;
-        }
+        const items = data.some(item => item.slug === temucosasNewsDraft.slug)
+          ? data
+          : [...data, { ...temucosasNewsDraft, id: temucosasNewsDraft.slug, created_at: '2026-11-29T12:00:00Z' }];
 
-        listDiv.innerHTML = data.map(item => `
+        listDiv.innerHTML = items.map(item => `
           <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex justify-between items-center gap-4">
             <div class="flex items-center gap-4">
-              ${item.imagen_principal ? `<img src="${item.imagen_principal}" class="w-12 h-12 rounded object-cover border border-white/10" />` : '<div class="w-12 h-12 bg-slate-950 rounded flex items-center justify-center text-xs text-slate-500">📰</div>'}
+              ${item.imagen_principal ? `<img src="${escapeHtml(safeWebUrl(item.imagen_principal))}" class="w-12 h-12 rounded object-cover border border-white/10" />` : '<div class="w-12 h-12 bg-slate-950 rounded flex items-center justify-center text-xs text-slate-500">📰</div>'}
               <div>
-                <h4 class="font-title font-bold text-sm text-white uppercase">${item.titulo}</h4>
-                <p class="text-[10px] text-slate-500 mt-1">${new Date(item.created_at).toLocaleDateString('es-CL')} — Slug: <span class="text-gold-bruna">${item.slug}</span></p>
+                <h4 class="font-title font-bold text-sm text-white uppercase">${escapeHtml(item.titulo)}</h4>
+                <p class="text-[10px] text-slate-500 mt-1">${new Date(item.created_at).toLocaleDateString('es-CL')} — Slug: <span class="text-gold-bruna">${escapeHtml(item.slug)}</span></p>
               </div>
             </div>
             <div class="flex gap-2">
               <button data-edit-noticia-id="${item.id}" class="btn-edit text-[10px] border border-white/10 hover:border-gold-bruna hover:text-gold-bruna font-bold py-1.5 px-3 rounded uppercase transition-colors cursor-pointer">Editar</button>
-              <button data-delete-noticia-id="${item.id}" class="btn-delete text-[10px] border border-red-500/20 hover:border-red-500 hover:text-red-400 font-bold py-1.5 px-3 rounded uppercase transition-colors cursor-pointer">Borrar</button>
+              ${item.slug === temucosasNewsDraft.slug ? '' : `<button data-delete-noticia-id="${item.id}" class="btn-delete text-[10px] border border-red-500/20 hover:border-red-500 hover:text-red-400 font-bold py-1.5 px-3 rounded uppercase transition-colors cursor-pointer">Borrar</button>`}
             </div>
           </div>
         `).join('');
@@ -1041,11 +1041,19 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
 
         let noticia = { titulo: '', slug: '', resumen: '', contenido: '', imagen_principal: '' };
 
-        if (id) {
+        const isBundledNews = id === temucosasNewsDraft.slug;
+        if (isBundledNews) {
+          noticia = temucosasNewsDraft;
+        } else if (id) {
           const { data } = await supabase.from('noticias').select('*').eq('id', id).single();
-          if (data) noticia = data;
+          if (!data) {
+            alert('No se pudo cargar la noticia.');
+            return;
+          }
+          noticia = data;
         }
 
+        const isTemucosas = noticia.slug === temucosasNewsDraft.slug;
         modal.innerHTML = `
           <div class="bg-slate-900 border border-white/5 w-full max-w-lg rounded-2xl p-6 md:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
             <h3 class="font-title font-bold text-lg uppercase text-white">${id ? 'Editar Noticia' : 'Crear Nueva Noticia'}</h3>
@@ -1053,28 +1061,28 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
             <form id="noticia-form" class="flex flex-col gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Título</label>
-                <input type="text" id="not-title" value="${noticia.titulo}" required class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="not-title" value="${escapeHtml(noticia.titulo)}" required class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Slug (Dirección URL única)</label>
-                <input type="text" id="not-slug" value="${noticia.slug}" required placeholder="ej: gira-invierno-2026" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="not-slug" ${isTemucosas ? 'readonly' : ''} value="${escapeHtml(noticia.slug)}" required placeholder="ej: gira-invierno-2026" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Resumen</label>
-                <input type="text" id="not-summary" value="${noticia.resumen || ''}" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="not-summary" value="${escapeHtml(noticia.resumen || '')}" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Contenido del artículo</label>
-                <textarea id="not-content" rows="6" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none resize-none">${noticia.contenido || ''}</textarea>
+                <textarea id="not-content" rows="6" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none resize-none">${escapeHtml(noticia.contenido || '')}</textarea>
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Imagen Principal (Subir Archivo)</label>
                 <input type="file" id="not-image" accept="image/*" class="bg-slate-950 border border-white/5 rounded p-2 text-white text-xs" />
-                ${noticia.imagen_principal ? `<p class="text-[9px] text-slate-450 mt-1">Imagen actual: <a href="${noticia.imagen_principal}" target="_blank" class="text-gold-bruna underline">Ver imagen</a></p>` : ''}
+                ${noticia.imagen_principal ? `<p class="text-[9px] text-slate-450 mt-1">Imagen actual: <a href="${escapeHtml(safeWebUrl(noticia.imagen_principal))}" target="_blank" class="text-gold-bruna underline">Ver imagen</a></p>` : ''}
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">O URL de la Imagen</label>
-                <input type="url" id="not-image-url" value="${noticia.imagen_principal || ''}" placeholder="https://ejemplo.com/imagen.webp" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" inputmode="url" id="not-image-url" value="${escapeHtml(noticia.imagen_principal || '')}" placeholder="https://ejemplo.com/imagen.webp" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
 
               <div class="flex gap-3 mt-2 justify-end">
@@ -1101,6 +1109,10 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           const urlInput = document.getElementById('not-image-url') as HTMLInputElement;
 
           let imgUrl = urlInput.value.trim() || noticia.imagen_principal;
+          if (imgUrl && !safeWebUrl(imgUrl)) {
+            alert('Ingresa una URL de imagen válida.');
+            return;
+          }
 
           if (fileInput.files && fileInput.files[0]) {
             const uploaded = await uploadImageToStorage(fileInput.files[0], 'noticias');
@@ -1120,7 +1132,13 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           };
 
           let success = false;
-          if (id) {
+          if (isBundledNews) {
+            const { error } = await supabase.from('noticias').insert({ ...payload, publicado: true });
+            if (!error) {
+              success = true;
+              await logAction(`Editó la noticia: "${title}"`);
+            }
+          } else if (id) {
             const { error } = await supabase.from('noticias').update(payload).eq('id', id);
             if (!error) {
               success = true;
@@ -1299,7 +1317,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
                   <span>🎬</span> Material Post-Evento (Opcional)
                 </span>
                 <div class="flex flex-col gap-1">
-                  <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Video Resumen (URL Cloudinary o MP4)</label>
+                  <label for="ev-video-url" class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Video Resumen (YouTube, Cloudinary o MP4)</label>
                   <input type="url" id="ev-video-url" value="${videoUrl}" placeholder="https://res.cloudinary.com/.../video.mp4" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
                 </div>
                 <div class="flex flex-col gap-1">
