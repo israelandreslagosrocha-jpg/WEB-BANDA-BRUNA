@@ -6,9 +6,17 @@ type Greeting = { name: string } & (
 interface Update {
   title: string;
   published?: { date: string; label: string };
-  description: string;
+  description?: string;
   instagramEmbedUrl?: string;
   link?: { url: string; label: string };
+}
+
+function instagramPost(id: string, firstSlide = false) {
+  const url = 'https://www.instagram.com/p/' + id + '/';
+  return {
+    instagramEmbedUrl: url + 'embed/',
+    link: { url: firstSlide ? url + '?img_index=1' : url, label: 'Ver publicación en Instagram' },
+  };
 }
 
 export const anniversary = {
@@ -21,7 +29,8 @@ export const anniversary = {
   photo: '/assets/images/hero/hero_1.webp',
   flyer: '',
   ticketUrl: 'https://www.passline.com/eventos/aniversario-banda-bruna',
-  ticketLabel: 'COMPRA TUS ENTRADAS AQUÍ',
+  ticketLabel: 'Ver entradas en Passline',
+  offer: instagramPost('DgxdjWEsNsA'),
   greetings: [
     {
       name: 'Bernabé Cuevas',
@@ -37,14 +46,15 @@ export const anniversary = {
     },
   ] as Greeting[],
   updates: [
+    { title: 'Aniversario · 06', ...instagramPost('Dg2z-HvPaGq') },
+    { title: 'Aniversario · 05', ...instagramPost('DgSl3-sB96n') },
+    { title: 'Aniversario · 04', ...instagramPost('DgLkckRiX2d', true) },
+    { title: 'Aniversario · 03', ...instagramPost('DgLjXmbCb8F', true) },
+    { title: 'Aniversario · 02', ...instagramPost('DgGFjKmx2QD') },
     {
       title: 'Anuncio oficial de la Fiesta Aniversario',
       description: 'Banda Bruna anuncia su fiesta aniversario del 19 de diciembre.',
-      instagramEmbedUrl: 'https://www.instagram.com/p/Df8Dm1FiXKF/embed/',
-      link: {
-        url: 'https://www.instagram.com/p/Df8Dm1FiXKF/?img_index=1',
-        label: 'Ver publicación en Instagram',
-      },
+      ...instagramPost('Df8Dm1FiXKF', true),
     },
   ] as Update[],
 };

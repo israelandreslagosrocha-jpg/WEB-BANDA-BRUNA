@@ -27,9 +27,9 @@ try {
 const anniversaryCampaign = {
   id: anniversary.slug,
   title: anniversary.title,
-  subtitle: 'Celebra con nosotros el ' + anniversary.dateLabel + '. Encuentra las novedades y deja tu saludo.',
-  button_text: 'VER FIESTA ANIVERSARIO',
-  button_url: '/' + anniversary.slug,
+  subtitle: 'Oferta final · Venta en puerta el ' + anniversary.dateLabel + '.',
+  button_text: 'VER OFERTA FINAL',
+  button_url: '/' + anniversary.slug + '#oferta-final',
   image_url: anniversary.flyer || anniversary.photo,
   theme: 'anniversary'
 };
@@ -178,12 +178,6 @@ const campaigns = [anniversaryCampaign, veranoCampaign];
             <p class="text-xs text-slate-200 font-light max-w-3xl leading-relaxed">
               {camp.subtitle}
             </p>
-            {isAnniversary && anniversary.ticketUrl && (
-              <a href={anniversary.ticketUrl}
-                class="festival-cta-btn mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-center font-title text-sm font-black text-white shadow-lg shadow-red-600/40 transition hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bruna">
-                {anniversary.ticketLabel} <span aria-hidden="true">↗</span>
-              </a>
-            )}
           </div>
 
           <!-- Mobile Button Only -->

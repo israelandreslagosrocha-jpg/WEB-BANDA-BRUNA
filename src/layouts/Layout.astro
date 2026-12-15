@@ -139,6 +139,13 @@ const getWhatsAppLink = (phone: string) => {
   <slot name="head" />
   
   <style is:global>
+    #nav-menu {
+      height: 100vh;
+      height: 100dvh;
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      overscroll-behavior-y: contain;
+    }
+
     /* Efecto de Onda Expansiva Dorada al Clic en el menú */
     nav ul li a {
       position: relative;
@@ -233,7 +240,7 @@ const getWhatsAppLink = (phone: string) => {
       </div>
 
       <!-- Mobile Nav Links Drawer -->
-      <div id="nav-menu" class="fixed top-0 right-[-100%] w-[300px] h-screen bg-slate-950/98 backdrop-blur-xl border-l border-white/5 p-6 pt-24 flex flex-col lg:hidden z-40 transition-all duration-300 list-none overflow-y-auto">
+      <div id="nav-menu" class="fixed top-0 right-[-100%] w-[300px] max-w-full bg-slate-950/98 backdrop-blur-xl border-l border-white/5 p-6 pt-24 flex flex-col lg:hidden z-40 transition-[right] duration-300 list-none overflow-y-auto">
         
         <!-- Featured Commercial Action at Top of Drawer (Immediate Access) -->
         <div class="mb-4 pb-4 border-b border-white/10 flex-shrink-0">
@@ -243,7 +250,7 @@ const getWhatsAppLink = (phone: string) => {
           </a>
         </div>
 
-        <ul class="flex flex-col gap-1 list-none p-0 m-0 font-title font-bold text-xs tracking-widest text-left">
+        <ul class="flex shrink-0 flex-col gap-1 list-none p-0 m-0 font-title font-bold text-xs tracking-widest text-left">
           <li><a href="/" class="block py-3 px-1 border-b border-white/5 min-h-[44px] flex items-center hover:text-gold-bruna transition-colors">INICIO</a></li>
           <li><a href="/eventos" class="block py-3 px-1 border-b border-white/5 min-h-[44px] flex items-center hover:text-gold-bruna transition-colors">EVENTOS</a></li>
           <li><a href="/banda" class="block py-3 px-1 border-b border-white/5 min-h-[44px] flex items-center hover:text-gold-bruna transition-colors">BANDA</a></li>
