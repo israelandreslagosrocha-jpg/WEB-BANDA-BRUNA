@@ -12,6 +12,24 @@ const countdownUnits = [
 ---
 
 <Layout title={anniversary.title} description={`Celebra el aniversario de Banda Bruna el ${anniversary.dateLabel}. Venta en puerta. Encuentra información sobre entradas, videos de saludos y novedades, y deja tu mensaje para la banda.`}>
+  <script is:inline>
+    // Instagram informa la altura de cada publicación al cargar y al cambiar de ancho.
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://www.instagram.com' || !event.source) return;
+      let message = event.data;
+      if (typeof message === 'string') {
+        try { message = JSON.parse(message); } catch { return; }
+      }
+      const height = message?.details?.height;
+      if (message?.type !== 'MEASURE' || !Number.isFinite(height) || height < 200 || height > 1800) return;
+      for (const frame of document.querySelectorAll('iframe[data-anniversary-post]')) {
+        if (frame.contentWindow === event.source) {
+          frame.style.height = Math.ceil(height) + 'px';
+          break;
+        }
+      }
+    });
+  </script>
   <section class="relative isolate overflow-hidden bg-[#100814] text-white" aria-labelledby="anniversary-title">
     <img src={anniversary.photo} alt="" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#100814] via-[#100814]/90 to-[#100814]/65"></div>
@@ -46,7 +64,7 @@ const countdownUnits = [
           <p class="text-xs font-bold uppercase tracking-[0.22em]">Oferta final</p>
           <h2 id="anniversary-tickets" class="font-title text-3xl font-black uppercase">Venta en puerta</h2>
         </div>
-        <iframe src={anniversary.offer.instagramEmbedUrl} title="Oferta final de aniversario · Venta en puerta" class="mx-auto block h-[clamp(440px,135vw,640px)] w-full max-w-[540px] bg-white"></iframe>
+        <iframe data-anniversary-post src={anniversary.offer.instagramEmbedUrl} title="Oferta final de aniversario · Venta en puerta" class="mx-auto block h-[clamp(440px,135vw,640px)] w-full max-w-[540px] bg-white"></iframe>
         <div class="flex flex-wrap items-center justify-center gap-x-5 px-3 py-2 text-sm font-bold">
           <a href={anniversary.offer.link.url} class="inline-flex min-h-11 items-center text-gold-bruna underline underline-offset-4">Ver oferta en Instagram ↗</a>
           <a href={anniversary.ticketUrl} class="inline-flex min-h-11 items-center underline underline-offset-4">{anniversary.ticketLabel} ↗</a>
@@ -118,6 +136,7 @@ const countdownUnits = [
                 {update.description && <p class="mt-2 text-slate-300">{update.description}</p>}
                 {update.instagramEmbedUrl && (
                   <iframe
+                    data-anniversary-post
                     src={update.instagramEmbedUrl}
                     title={`${update.title} en Instagram`}
                     loading="lazy"

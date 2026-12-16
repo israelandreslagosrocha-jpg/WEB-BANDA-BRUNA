@@ -550,5 +550,9 @@ const getWhatsAppLink = (phone: string) => {
   )}
 
   <SpeedInsights />
-</body>
+<script>
+      import { trackVisit } from '../utils/visit.js';
+      trackVisit();
+    </script>
+  </body>
 </html>

@@ -85,7 +85,7 @@ function render() {
  return `<article class="entry"><p class="entry-meta">${esc(kinds[e.kind])} · ${esc(author)} · ${esc(date(e.created_at))}${e.recipients.length?' · Privado':''}</p><h2>${esc(e.title)}</h2>${isPastActivity(e)?'<p class="music-note">Actividad pasada · Archivo de la banda</p>':''}${deleteEntryButton(e,user)}${e.starts_at?`<p>${esc(date(e.starts_at,e.all_day))}</p>`:''}${e.location?`<p>📍 ${esc(e.location)}</p>`:''}<p class="entry-body">${esc(e.body)}</p>${Object.entries(rehearsalLabels).filter(([key])=>e.rehearsal?.[key]).map(([key,label])=>`<h3>${esc(label)}</h3><p class="entry-body">${esc(e.rehearsal[key])}</p>`).join('')}${eventMarkup(e,receipt)}${e.setlist_pending&&!isPastActivity(e)?`<p class="pending-setlist">${esc(pendingText(e))}</p>`:''}${e.musical_notes?`<p class="musical-general">Indicaciones de Vicente: ${esc(e.musical_notes)}</p>`:''}${filter==='event'?'':directorPlanButton(e)}${musicSummary(e.rehearsal?.music||[])}${!['agenda','ensayo'].includes(filter)&&(e.rehearsal?.music?.length||['evento','tenida','ensayo'].includes(e.kind))?pdfDownloadButton(e):''}${e.outfit_text?`<p>Tenida: ${esc(e.outfit_text)}</p>`:''}${e.mix_mode?`<p>Mix: ${esc(e.mix_mode)}</p>`:''}${e.checklist.map((item:string,i:number)=>`<label><input type="checkbox" data-entry="${e.id}" data-index="${i}" ${receipt?.completed.includes(i)?'checked':''}/> ${esc(item)}</label>`).join('')}${e.event_context?`<button class="event-context-link" data-open-event="${esc(e.event_context)}">Ver ficha del evento →</button>`:''}${e.file_path?`<button data-file="${e.id}">Abrir / descargar ${esc(e.file_name||'archivo')}</button><div id="file-${e.id}"></div>`:''}<div class="read-confirmation ${receipt?.read_at?'is-confirmed':''}"><button class="read-confirmation-button" data-read="${e.id}" ${receipt?.read_at?'disabled':''}>${receipt?.read_at?'✓ Lectura confirmada':'Confirmar que leí esta información'}</button><p>${receipt?.read_at?'Ya registramos que revisaste esta publicación.':'Pulsa después de revisar el contenido para registrar tu lectura.'}</p></div></article>`;
  };
  if(filter==='event'){const entry=eventForKey(selectedEventKey);$('section-title').textContent=entry?.kind==='ensayo'?'Ficha del ensayo':'Ficha del evento';$('feed').innerHTML=entry?eventPage(entry,currentRole,detail,entries.filter(e=>e.kind==='comunicado'&&e.event_context===selectedEventKey)):'<p>Esta ficha ya no está disponible para tu perfil.</p>';return;}
- if(filter==='agenda'){$('feed').innerHTML=agendaView(agendaEntries().filter(e=>!isPastActivity(e)),{year:calendarYear,month:calendarMonth,selectedDay:calendarDay},detail,currentRole);return;}
+ if(filter==='agenda'){$('feed').innerHTML=agendaView(agendaEntries(),{year:calendarYear,month:calendarMonth,selectedDay:calendarDay},detail,currentRole);return;}
  if(filter==='ensayo'){$('feed').innerHTML=rehearsalView(visible.filter(e=>!isPastActivity(e)),entries.filter(e=>e.kind==='personal'&&e.author_email==='vicentenunez@bandabruna.cl'&&e.recipients.includes(user.email.toLowerCase())),detail,e=>deleteEntryButton(e,user));return;}
  $('feed').innerHTML=(filter==='mias'?'<p>Publicaciones creadas con tu cuenta. Puedes borrar tus comunicados, indicaciones y ensayos. Las fechas oficiales se administran en la agenda general.</p>':'')+(visible.length?visible.map(detail).join(''):'<p>No hay información en esta sección.</p>');
 }
@@ -132,8 +132,18 @@ async function init() {
   const button=(event.target as HTMLElement).closest<HTMLButtonElement>('button'); if(!button)return;
   if(button.hasAttribute('data-month-step')){const d=new Date(calendarYear,calendarMonth+Number(button.dataset.monthStep),1);calendarYear=d.getFullYear();calendarMonth=d.getMonth();calendarDay='';render();return;}
   if(button.hasAttribute('data-calendar-today')){const parts=dayKey(new Date()).split('-').map(Number);calendarYear=parts[0];calendarMonth=parts[1]-1;calendarDay='';render();return;}
-  if(button.dataset.calendarDay){calendarDay=button.dataset.calendarDay;render();return;}
-  if(button.hasAttribute('data-calendar-clear')){calendarDay='';render();return;}
+  if(button.dataset.calendarDay){calendarDay=button.dataset.calendarDay;
+   render();
+   $('agenda-selection').focus({preventScroll:true});
+   $('agenda-selection').scrollIntoView({block:'start'});
+   return;}
+  if(button.hasAttribute('data-calendar-clear')){
+   calendarDay='';
+   render();
+   $('agenda-month').focus({preventScroll:true});
+   $('agenda-month').scrollIntoView({block:'start'});
+   return;
+  }
   if(button.dataset.openEvent){openEvent(button.dataset.openEvent);return;}
   try {
    button.disabled=true;

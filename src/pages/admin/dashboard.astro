@@ -1,4 +1,5 @@
 ---
+import VisitReport from '../../components/admin/VisitReport.astro';
 import Layout from '../../layouts/Layout.astro';
 import ProductionDashboardTab from '../../components/admin/ProductionDashboardTab.astro';
 import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro';
@@ -37,6 +38,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
         <button data-tab-target="noticias" class="tab-btn active w-full text-left bg-slate-900/40 border border-white/5 hover:border-gold-bruna/20 hover:text-gold-bruna px-4 py-3 rounded-lg text-xs font-bold tracking-widest uppercase transition-all flex items-center gap-3">
           📰 Noticias & Blog
         </button>
+        <button data-tab-target="visitas" class="tab-btn w-full text-left bg-slate-900/40 border border-white/5 hover:border-gold-bruna/20 hover:text-gold-bruna px-4 py-3 rounded-lg text-xs font-bold tracking-widest uppercase transition-all flex items-center gap-3">Visitas y cotizaciones</button>
         <button data-tab-target="eventos" class="tab-btn w-full text-left bg-slate-900/40 border border-white/5 hover:border-gold-bruna/20 hover:text-gold-bruna px-4 py-3 rounded-lg text-xs font-bold tracking-widest uppercase transition-all flex items-center gap-3">
           📅 Agenda & Shows
         </button>
@@ -90,6 +92,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           </div>
         </section>
 
+        <VisitReport />
         <!-- Tab 2: Eventos -->
         <section id="tab-eventos" class="tab-pane hidden">
           <div class="flex justify-between items-center mb-6">
@@ -99,6 +102,10 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
             </button>
           </div>
           
+          <div class="flex flex-wrap gap-2 mb-5" aria-label="Filtrar conciertos" role="group">
+            <button id="shows-next" aria-pressed="true" class="min-h-11 border border-white/20 rounded-lg px-3 text-sm aria-pressed:bg-gold-bruna aria-pressed:text-black">Próximos eventos</button>
+            <button id="shows-past" aria-pressed="false" class="min-h-11 border border-white/20 rounded-lg px-3 text-sm aria-pressed:bg-gold-bruna aria-pressed:text-black">Eventos realizados</button>
+          </div>
           <div id="eventos-list" class="flex flex-col gap-4">
             <!-- Dynamic Eventos Rows -->
           </div>
@@ -790,7 +797,11 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" is:inline></script>
 
   <script>
-    import { temucosasNewsDraft } from '../../data/temucosasNews';
+    import { setupVisitReport } from '../../utils/adminVisits.js';
+    import { concertAgenda } from '../../utils/concertAgenda.js';
+    import { dayKey } from '../../modules/intranet/time.js';
+    import { teamProfile, instagramUrl } from '../../utils/team.js';
+    import { temucosasNews, galaResult } from '../../data/temucosasNews';
     import { anniversary } from '../../data/anniversary';
     import { supabase } from '../../services/supabaseClient.js';
     import { memberFor } from '../../modules/intranet/members.js';
@@ -837,6 +848,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
       });
 
       // 2. NAVEGACIÓN ENTRE PESTAÑAS
+      const loadVisitReport = setupVisitReport(supabase);
       const tabBtns = document.querySelectorAll('.tab-btn');
       const tabPanes = document.querySelectorAll('.tab-pane');
 
@@ -857,7 +869,8 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
 
           // Cargar datos según la pestaña activa
           if (target === 'noticias') loadNoticias();
-          if (target === 'eventos') loadEventos();
+          if (target === 'visitas') loadVisitReport();
+          if (target === 'eventos') { showPast = false; loadEventos(); }
           if (target === 'galeria') loadGaleriaAlbums();
           if (target === 'equipo') loadEquipo();
           if (target === 'rider') loadRider();
@@ -1004,13 +1017,9 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           return;
         }
 
-        const items = data.some(item => item.slug === temucosasNewsDraft.slug)
-          ? data
-          : [...data, { ...temucosasNewsDraft, id: temucosasNewsDraft.slug, created_at: '2026-11-29T12:00:00Z' }];
-
-        listDiv.innerHTML = items.map(item => `
-          <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex justify-between items-center gap-4">
-            <div class="flex items-center gap-4">
+        listDiv.innerHTML = data.map(item => `
+          <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex flex-wrap justify-between items-center gap-4">
+            <div class="flex min-w-0 items-center gap-4 break-words">
               ${item.imagen_principal ? `<img src="${escapeHtml(safeWebUrl(item.imagen_principal))}" class="w-12 h-12 rounded object-cover border border-white/10" />` : '<div class="w-12 h-12 bg-slate-950 rounded flex items-center justify-center text-xs text-slate-500">📰</div>'}
               <div>
                 <h4 class="font-title font-bold text-sm text-white uppercase">${escapeHtml(item.titulo)}</h4>
@@ -1019,7 +1028,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
             </div>
             <div class="flex gap-2">
               <button data-edit-noticia-id="${item.id}" class="btn-edit text-[10px] border border-white/10 hover:border-gold-bruna hover:text-gold-bruna font-bold py-1.5 px-3 rounded uppercase transition-colors cursor-pointer">Editar</button>
-              ${item.slug === temucosasNewsDraft.slug ? '' : `<button data-delete-noticia-id="${item.id}" class="btn-delete text-[10px] border border-red-500/20 hover:border-red-500 hover:text-red-400 font-bold py-1.5 px-3 rounded uppercase transition-colors cursor-pointer">Borrar</button>`}
+              <button data-delete-noticia-id="${item.id}" class="btn-delete text-[10px] border border-red-500/20 hover:border-red-500 hover:text-red-400 font-bold py-1.5 px-3 rounded uppercase transition-colors cursor-pointer">Borrar</button>
             </div>
           </div>
         `).join('');
@@ -1041,10 +1050,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
 
         let noticia = { titulo: '', slug: '', resumen: '', contenido: '', imagen_principal: '' };
 
-        const isBundledNews = id === temucosasNewsDraft.slug;
-        if (isBundledNews) {
-          noticia = temucosasNewsDraft;
-        } else if (id) {
+        if (id) {
           const { data } = await supabase.from('noticias').select('*').eq('id', id).single();
           if (!data) {
             alert('No se pudo cargar la noticia.');
@@ -1053,7 +1059,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           noticia = data;
         }
 
-        const isTemucosas = noticia.slug === temucosasNewsDraft.slug;
+        const isTemucosas = [temucosasNews.slug, galaResult.slug].includes(noticia.slug);
         modal.innerHTML = `
           <div class="bg-slate-900 border border-white/5 w-full max-w-lg rounded-2xl p-6 md:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
             <h3 class="font-title font-bold text-lg uppercase text-white">${id ? 'Editar Noticia' : 'Crear Nueva Noticia'}</h3>
@@ -1132,13 +1138,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           };
 
           let success = false;
-          if (isBundledNews) {
-            const { error } = await supabase.from('noticias').insert({ ...payload, publicado: true });
-            if (!error) {
-              success = true;
-              await logAction(`Editó la noticia: "${title}"`);
-            }
-          } else if (id) {
+          if (id) {
             const { error } = await supabase.from('noticias').update(payload).eq('id', id);
             if (!error) {
               success = true;
@@ -1163,12 +1163,9 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
 
       async function deleteNoticia(id: string) {
         if (!confirm('¿Estás seguro de que deseas eliminar esta noticia permanentemente?')) return;
-        const { data } = await supabase.from('noticias').select('titulo').eq('id', id).single();
-        const title = data ? data.titulo : 'Noticia';
-
-        const { error } = await supabase.from('noticias').delete().eq('id', id);
-        if (!error) {
-          await logAction(`Eliminó la noticia: "${title}"`);
+        const { data, error } = await supabase.from('noticias').delete().eq('id', id).select('titulo').single();
+        if (!error && data) {
+          await logAction(`Eliminó la noticia: "${data.titulo}"`);
           loadNoticias();
         } else {
           alert('Error al eliminar noticia.');
@@ -1178,6 +1175,12 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
       // ==========================================
       // LÓGICA DE PESTAÑA: EVENTOS (AGENDA)
       // ==========================================
+      let showPast = false;
+      const nextShows = document.getElementById('shows-next')!;
+      const pastShows = document.getElementById('shows-past')!;
+      nextShows.onclick = () => { showPast = false; loadEventos(); };
+      pastShows.onclick = () => { showPast = true; loadEventos(); };
+
       async function loadEventos() {
         const listDiv = document.getElementById('eventos-list');
         if (!listDiv) return;
@@ -1193,12 +1196,17 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           return;
         }
 
-        if (data.length === 0) {
-          listDiv.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">No hay shows registrados en la agenda.</p>';
+        const { next, past } = concertAgenda(data);
+        nextShows.textContent = `Próximos eventos (${next.length})`;
+        pastShows.textContent = `Eventos realizados (${past.length})`;
+        nextShows.setAttribute('aria-pressed', String(!showPast));
+        pastShows.setAttribute('aria-pressed', String(showPast));
+        const shows = showPast ? past : next;
+        if (!shows.length) {
+          listDiv.textContent = showPast ? 'Todavía no hay eventos realizados.' : 'No hay próximos eventos agendados.';
           return;
         }
-
-        listDiv.innerHTML = data.map(item => {
+        listDiv.innerHTML = shows.map(item => {
           let metaItem: any = {};
           try {
             if (item.descripcion && item.descripcion.trim().startsWith('{')) {
@@ -1209,16 +1217,16 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           const hasGallery = Boolean(metaItem.gallery_url || metaItem.album_url);
 
           return `
-          <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex justify-between items-center gap-4">
+          <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-3.5">
               ${item.imagen ? `
-                <img src="${item.imagen}" alt="${item.nombre}" class="w-12 h-12 rounded-lg object-cover border border-white/10 flex-shrink-0" />
+                <img src="${escapeHtml(safeWebUrl(item.imagen))}" alt="${escapeHtml(item.nombre)}" class="w-12 h-12 rounded-lg object-cover border border-white/10 flex-shrink-0" />
               ` : `
                 <div class="w-12 h-12 rounded-lg bg-slate-950 border border-white/5 flex items-center justify-center text-gold-bruna text-sm font-bold flex-shrink-0">📅</div>
               `}
               <div>
-                <h4 class="font-title font-bold text-sm text-white uppercase">${item.nombre}</h4>
-                <p class="text-[10px] text-slate-500 mt-1">${new Date(item.fecha + 'T12:00:00').toLocaleDateString('es-CL')} — Lugar: ${item.lugar || 'Por Confirmar'}, ${item.ciudad}</p>
+                <h4 class="font-title font-bold text-sm text-white uppercase">${escapeHtml(item.nombre)}</h4>
+                <p class="text-[10px] text-slate-500 mt-1">${item.fecha ? new Date(item.fecha + 'T12:00:00').toLocaleDateString('es-CL') : 'Por confirmar'} — Lugar: ${item.lugar || 'Por Confirmar'}, ${item.ciudad}</p>
                 <div class="flex items-center gap-2 mt-1">
                   ${item.imagen ? `<span class="text-[9px] text-emerald-400 font-mono">✓ Flyer cargado</span>` : `<span class="text-[9px] text-slate-500 font-mono">Sin flyer</span>`}
                   ${hasVideo ? `<span class="text-[9px] text-red-400 font-mono">✓ Video Resumen</span>` : ''}
@@ -1408,6 +1416,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
 
           if (success) {
             modal.classList.add('hidden');
+            showPast = fecha < dayKey(new Date());
             loadEventos();
           } else {
             alert('Error al guardar presentación.');
@@ -1730,6 +1739,21 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
       // ==========================================
       // LÓGICA DE PESTAÑA: INTEGRANTES & STAFF
       // ==========================================
+      function teamCard(item: any, staff = false) {
+        const profile = teamProfile(item, staff);
+        const thumb = 'w-16 h-24 shrink-0 rounded-lg bg-slate-950 object-contain';
+        const portrait = profile.video
+          ? `<video muted loop playsinline autoplay preload="metadata" poster="${escapeHtml(profile.image)}" src="${escapeHtml(profile.video)}" class="${thumb}"></video>`
+          : profile.image ? `<img alt="" src="${escapeHtml(profile.image)}" class="${thumb}">`
+          : `<span class="${thumb} grid place-items-center text-gold-bruna">${escapeHtml(profile.initials)}</span>`;
+        return `<div class="flex items-center gap-3 min-w-0">${portrait}
+          <div class="min-w-0 break-words">
+            <h4 class="font-title font-bold text-xs text-white uppercase">${escapeHtml(profile.name)}</h4>
+            <span class="text-xs text-gold-bruna">${escapeHtml(profile.role)}</span>
+            ${profile.profiles.map(url => `<a class="block text-xs text-sky-300 py-1" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(url.split('/')[3])} ↗</a>`).join('')}
+          </div></div>`;
+      }
+
       async function loadEquipo() {
         const intDiv = document.getElementById('integrantes-list');
         const stfDiv = document.getElementById('staff-list');
@@ -1746,14 +1770,8 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           intDiv.innerHTML = '<p class="text-xs text-slate-500">Sin integrantes registrados.</p>';
         } else {
           intDiv.innerHTML = dbMembers.map(item => `
-            <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex justify-between items-center">
-              <div class="flex items-center gap-3">
-                ${item.foto ? `<img src="${item.foto}" class="w-10 h-10 rounded-full object-cover border border-white/10" />` : '<div class="w-10 h-10 rounded-full bg-slate-950 flex items-center justify-center text-xs text-slate-500">🎸</div>'}
-                <div>
-                  <h4 class="font-title font-bold text-xs text-white uppercase">${item.nombre}</h4>
-                  <span class="text-[9px] text-gold-bruna uppercase font-semibold tracking-wider">${item.cargo || 'Músico'}</span>
-                </div>
-              </div>
+            <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex flex-wrap gap-3 justify-between items-center">
+              ${teamCard(item, false)}
               <div class="flex gap-2">
                 <button data-edit-member-id="${item.id}" class="text-[9px] border border-white/10 hover:border-gold-bruna hover:text-gold-bruna font-bold py-1 px-2.5 rounded uppercase cursor-pointer">Editar</button>
                 <button data-delete-member-id="${item.id}" class="text-[9px] border border-red-500/20 hover:border-red-500 hover:text-red-450 font-bold py-1 px-2.5 rounded uppercase cursor-pointer">Borrar</button>
@@ -1774,14 +1792,8 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           stfDiv.innerHTML = '<p class="text-xs text-slate-500">Sin personal registrado.</p>';
         } else {
           stfDiv.innerHTML = dbStaff.map(item => `
-            <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex justify-between items-center">
-              <div class="flex items-center gap-3">
-                ${item.foto ? `<img src="${item.foto}" class="w-10 h-10 rounded-full object-cover border border-white/10" />` : '<div class="w-10 h-10 rounded-full bg-slate-950 flex items-center justify-center text-xs text-slate-500">⚙️</div>'}
-                <div>
-                  <h4 class="font-title font-bold text-xs text-white uppercase">${item.nombre}</h4>
-                  <span class="text-[9px] text-slate-400 uppercase font-semibold tracking-wider">${item.cargo || 'Técnico'}</span>
-                </div>
-              </div>
+            <div class="bg-slate-900 border border-white/5 p-4 rounded-xl flex flex-wrap gap-3 justify-between items-center">
+              ${teamCard(item, true)}
               <div class="flex gap-2">
                 <button data-edit-staff-id="${item.id}" class="text-[9px] border border-white/10 hover:border-gold-bruna hover:text-gold-bruna font-bold py-1 px-2.5 rounded uppercase cursor-pointer">Editar</button>
                 <button data-delete-staff-id="${item.id}" class="text-[9px] border border-red-500/20 hover:border-red-500 hover:text-red-450 font-bold py-1 px-2.5 rounded uppercase cursor-pointer">Borrar</button>
@@ -1812,21 +1824,21 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
         }
 
         modal.innerHTML = `
-          <div class="bg-slate-900 border border-white/5 w-full max-w-md rounded-2xl p-6 md:p-8 flex flex-col gap-5">
+          <div class="bg-slate-900 border border-white/5 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-6 md:p-8 flex flex-col gap-5">
             <h3 class="font-title font-bold text-lg uppercase text-white">${id ? 'Editar Integrante' : 'Nuevo Integrante'}</h3>
             
             <form id="member-form" class="flex flex-col gap-4">
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Nombre Completo</label>
-                <input type="text" id="mb-name" value="${member.nombre}" required class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="mb-name" value="${escapeHtml(member.nombre)}" required class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Instrumento / Cargo</label>
-                <input type="text" id="mb-role" value="${member.cargo || ''}" placeholder="ej: Vocalista, Bajista" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="mb-role" value="${escapeHtml(teamProfile(member).role || '')}" placeholder="ej: Vocalista, Bajista" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Instagram (Link)</label>
-                <input type="url" id="mb-ig" value="${member.instagram || ''}" placeholder="https://instagram.com/nombre" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="mb-ig" value="${escapeHtml(member.instagram || '')}" placeholder="https://instagram.com/nombre" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Foto Retrato (Subir Archivo)</label>
@@ -1834,11 +1846,11 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">O URL de la Foto</label>
-                <input type="url" id="mb-foto-url" value="${member.foto || ''}" placeholder="https://ejemplo.com/foto.jpg" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="mb-foto-url" value="${escapeHtml(teamProfile(member).image)}" placeholder="https://ejemplo.com/foto.jpg" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Biografía Breve</label>
-                <textarea id="mb-bio" rows="3" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none resize-none">${member.biografia || ''}</textarea>
+                <textarea id="mb-bio" rows="3" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none resize-none">${escapeHtml(member.biografia || '')}</textarea>
               </div>
 
               <div class="flex gap-3 mt-2 justify-end">
@@ -1856,12 +1868,15 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           e.preventDefault();
           const nombre = (document.getElementById('mb-name') as HTMLInputElement).value;
           const cargo = (document.getElementById('mb-role') as HTMLInputElement).value;
-          const instagram = (document.getElementById('mb-ig') as HTMLInputElement).value;
+          const handle = (document.getElementById('mb-ig') as HTMLInputElement).value.trim();
+          const instagram = instagramUrl(handle);
+          if (handle && !instagram) return alert('Revisa el usuario o enlace de Instagram.');
           const biografia = (document.getElementById('mb-bio') as HTMLTextAreaElement).value;
           const fileInput = document.getElementById('mb-foto') as HTMLInputElement;
           const urlInput = document.getElementById('mb-foto-url') as HTMLInputElement;
 
-          let fotoUrl = urlInput.value.trim() || member.foto;
+          let fotoUrl = urlInput.value.trim();
+          if (fotoUrl && !safeWebUrl(fotoUrl)) return alert('Revisa la dirección de la foto.');
           if (fileInput.files && fileInput.files[0]) {
             const uploaded = await uploadImageToStorage(fileInput.files[0], 'integrantes');
             if (uploaded) {
@@ -1916,24 +1931,30 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
         const modal = document.getElementById('modal-container');
         if (!modal) return;
 
-        let staffMember = { nombre: '', cargo: '', instagram: '', foto: '' };
+        let staffMember = { nombre: '', cargo: '', instagram: '', instagram_secundario: '', foto: '' };
         if (id) {
           const { data } = await supabase.from('equipo_tecnico').select('*').eq('id', id).single();
           if (data) staffMember = data;
         }
 
         modal.innerHTML = `
-          <div class="bg-slate-900 border border-white/5 w-full max-w-md rounded-2xl p-6 md:p-8 flex flex-col gap-5">
+          <div class="bg-slate-900 border border-white/5 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-6 md:p-8 flex flex-col gap-5">
             <h3 class="font-title font-bold text-lg uppercase text-white">${id ? 'Editar Técnico' : 'Nuevo Técnico / Staff'}</h3>
             
             <form id="staff-form" class="flex flex-col gap-4">
+              <label class="text-xs">Instagram
+                <input id="st-ig" value="${escapeHtml(staffMember.instagram || '')}" placeholder="@usuario" class="block w-full mt-1 bg-slate-950 border border-white/10 rounded p-3">
+              </label>
+              <label class="text-xs">Segundo Instagram (opcional)
+                <input id="st-ig-extra" value="${escapeHtml(staffMember.instagram_secundario || '')}" placeholder="@estudio" class="block w-full mt-1 bg-slate-950 border border-white/10 rounded p-3">
+              </label>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Nombre Completo</label>
-                <input type="text" id="st-name" value="${staffMember.nombre}" required class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="st-name" value="${escapeHtml(staffMember.nombre)}" required class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Función / Cargo</label>
-                <input type="text" id="st-role" value="${staffMember.cargo || ''}" placeholder="ej: Iluminador, Monitorista" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="st-role" value="${escapeHtml(staffMember.cargo || '')}" placeholder="ej: Iluminador, Monitorista" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Foto Retrato (Subir Archivo)</label>
@@ -1941,7 +1962,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
               </div>
               <div class="flex flex-col gap-1">
                 <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">O URL de la Foto</label>
-                <input type="url" id="st-foto-url" value="${staffMember.foto || ''}" placeholder="https://ejemplo.com/foto.jpg" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
+                <input type="text" id="st-foto-url" value="${escapeHtml(staffMember.foto || '')}" placeholder="https://ejemplo.com/foto.jpg" class="bg-slate-950 border border-white/5 rounded p-2.5 text-white text-xs outline-none" />
               </div>
 
               <div class="flex gap-3 mt-2 justify-end">
@@ -1963,6 +1984,7 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
           const urlInput = document.getElementById('st-foto-url') as HTMLInputElement;
 
           let fotoUrl = urlInput.value.trim() || staffMember.foto;
+          if (fotoUrl && !safeWebUrl(fotoUrl)) return alert('Revisa la dirección de la foto.');
           if (fileInput.files && fileInput.files[0]) {
             const uploaded = await uploadImageToStorage(fileInput.files[0], 'equipo');
             if (uploaded) {
@@ -1972,7 +1994,9 @@ import SocialFeedAdminTab from '../../components/admin/SocialFeedAdminTab.astro'
             }
           }
 
-          const payload = { nombre, cargo, foto: fotoUrl, activo: true };
+          const handles = ['st-ig','st-ig-extra'].map(id => (document.getElementById(id) as HTMLInputElement).value.trim());
+          if (handles.some(v => v && !instagramUrl(v))) return alert('Revisa el usuario o enlace de Instagram.');
+          const payload = { nombre, cargo, instagram: instagramUrl(handles[0]), instagram_secundario: instagramUrl(handles[1]), foto: fotoUrl, activo: true };
 
           let success = false;
           if (id) {

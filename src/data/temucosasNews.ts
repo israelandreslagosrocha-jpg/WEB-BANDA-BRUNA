@@ -9,6 +9,10 @@ export const temucosasNews = {
   image: '/assets/images/noticias/banda-bruna-temucosas-atardecer.webp',
   imageAlt: 'Ilustración de Banda Bruna con trajes azules junto al mar al atardecer',
   category: 'Nominación',
+  voting: {
+    url: 'https://www.temucosas.cl/premios',
+    logo: 'https://www.temucosas.cl/LOGO%20TEMUCOSAS.png',
+  },
   publishedAt: '29 nov 2026',
   sections: [
     {
@@ -16,7 +20,6 @@ export const temucosasNews = {
         '¡Estamos nominados a los Premios Temucosas 2026! Banda Bruna aparece como la opción #10 en «Artista, músico o banda», una categoría que reúne a 34 propuestas. Nos alegra compartir la papeleta con tantos artistas y bandas de la escena local. La votación es del público y los ganadores se anunciarán el lunes 7 de diciembre en Black Boss Club, Temuco.',
         'Gracias a quienes han estado con nosotros desde el primer show y a quienes recién nos descubrieron este año. Cada vez que alguien comparte un video, llega a bailar o se acerca a conversar después de un concierto, nos recuerda cuánto vale el trabajo que hay detrás de cada presentación.',
       ],
-      links: [{ href: 'https://www.temucosas.cl/premios', label: 'Votar por Banda Bruna en Temucosas' }],
     },
     {
       heading: 'Un año de estrenos y encuentros en La Araucanía',
@@ -72,4 +75,11 @@ export const temucosasNewsDraft = {
     .flatMap(({ heading, paragraphs }) => heading ? [heading, ...paragraphs] : paragraphs)
     .join('\n\n'),
   imagen_principal: temucosasNews.image,
+};
+
+export const galaResult = {
+  slug: 'banda-bruna-sexto-lugar-premios-temucosas-2026',
+  album: '/galeria#album-section-gala-temucosas-2026',
+  image: 'https://res.cloudinary.com/dhgifjpkh/image/upload/v1797299622/compressed_IMG_5593_wape6n.webp',
+  imageAlt: 'Banda Bruna junto al personaje de Temucosas en la gala de 2026',
 };

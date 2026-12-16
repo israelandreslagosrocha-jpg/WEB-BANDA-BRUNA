@@ -15,3 +15,26 @@ let work;listeners.push({data:{json:()=>({title:'No confiable',body:'Texto priva
 assert.equal(notifications[0].title,'Banda Bruna · Novedades');assert.ok(!notifications[0].options.body.includes('privado'));
 listeners.notificationclick({notification:{close(){}},waitUntil:p=>work=p});await work;assert.equal(opened,'https://bandabruna.cl/admin/personal');
 console.log('OK: suscripciones, rechazo SSRF, aviso sin datos privados y apertura segura de la intranet. Sin envíos reales.');
+
+const {registrationFailure}=await import('../src/modules/intranet/pushValidation.js');
+assert.equal(registrationFailure('23503').status,409);
+assert.equal(registrationFailure('42501').status,409);
+assert.equal(registrationFailure('PGRST301').status,401);
+assert.equal(registrationFailure('').status,503);
+const {stripTypeScriptTypes}=await import('node:module');
+const js=stripTypeScriptTypes(await fs.readFile('src/modules/intranet/pushClient.ts','utf8')).replace('export async function setupPush','exports.setupPush=async function setupPush');
+for(const response of [200,503,409,401]){
+ const elements={},api={};let removed=0;
+ const device={toJSON:()=>subscription,unsubscribe:async()=>{removed++;return true}};
+ const worker={pushManager:{getSubscription:async()=>device,subscribe:async()=>device}};
+ vm.runInNewContext(js,{exports:api,document:{getElementById:id=>elements[id]={}},window:{isSecureContext:true,PushManager:{},Notification:{}},navigator:{serviceWorker:{register:async()=>worker,ready:Promise.resolve(worker)}},Notification:{requestPermission:async()=>'granted'},atob,fetch:async(_,opts)=>opts.method==='GET'?{ok:true,json:async()=>({enabled:true,publicKey:'AAAA'})}:{ok:response===200,status:response,json:async()=>({error:'Aviso de prueba'})}});
+ await api.setupPush({auth:{getSession:async()=>({data:{session:{access_token:'test'}}})}},false);
+ assert.equal(elements['push-enable'].hidden,response===200);
+ assert.equal(removed,response===409?1:0);
+ if(response!==200){
+  assert.equal(elements['push-state'].textContent,'Aviso de prueba');
+  await elements['push-enable'].onclick();
+  assert.equal(removed,response===409?2:0);
+ }
+}
+console.log('OK: registro, sesión caducada, conflicto y conservación ante fallos temporales.');

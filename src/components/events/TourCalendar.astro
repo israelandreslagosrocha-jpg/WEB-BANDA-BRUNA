@@ -170,6 +170,7 @@ const serializedEvents = JSON.stringify(
 </div>
 
 <script>
+  import {dayKey} from '../../modules/intranet/time.js';
   function setupTourCalendar() {
     const widgets = document.querySelectorAll('.tour-calendar-widget');
 
@@ -201,21 +202,14 @@ const serializedEvents = JSON.stringify(
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
       ];
 
-      // Determinar mes inicial según los eventos o la fecha de hoy
-      const today = new Date();
-      let currentYear = today.getFullYear();
-      let currentMonth = today.getMonth();
-
-      // Si hay eventos futuros, posicionar preferentemente en el mes más relevante
-      const futureEvents = events.filter(e => {
-        const d = new Date(e.fecha + 'T00:00:00');
-        return d.getTime() >= today.getTime();
-      });
-      if (futureEvents.length > 0) {
-        const firstFuture = new Date(futureEvents[0].fecha + 'T00:00:00');
-        currentYear = firstFuture.getFullYear();
-        currentMonth = firstFuture.getMonth();
-      }
+      const today = dayKey(new Date());
+      const [year, month] = today.split('-').map(Number);
+      let currentYear = year;
+      let currentMonth = month - 1;
+      const selection = document.createElement('div');
+      selection.className = 'mt-4 text-sm text-slate-100 space-y-2';
+      selection.setAttribute('aria-live','polite');
+      grid.parentElement!.after(selection);
 
       function renderCalendar() {
         monthLabel!.textContent = `${monthNames[currentMonth]} ${currentYear}`;
@@ -230,6 +224,7 @@ const serializedEvents = JSON.stringify(
         if (startingDayIndex === -1) startingDayIndex = 6;
 
         grid!.innerHTML = '';
+        selection.replaceChildren();
 
         let monthConfirmedCount = 0;
         let monthPendingCount = 0;
@@ -244,21 +239,16 @@ const serializedEvents = JSON.stringify(
         // Celdas para cada día del mes
         for (let day = 1; day <= totalDays; day++) {
           const dayDateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const dayDate = new Date(currentYear, currentMonth, day);
-          dayDate.setHours(0,0,0,0);
-          const isToday = dayDate.getTime() === today.getTime();
-          const isPastDate = dayDate.getTime() < today.getTime();
-
-          // Buscar eventos en este día
+          const isToday = dayDateStr === today;
+          const isPastDate = dayDateStr < today;
           const dayEvents = events.filter(e => e.fecha === dayDateStr);
-          const hasEvent = dayEvents.length > 0;
-          const eventItem = hasEvent ? dayEvents[0] : null;
-
-          const isPending = eventItem && (eventItem.statusType === 'pending' || eventItem.title.toLowerCase().includes('negociaci'));
-          const isConfirmed = eventItem && !isPending;
-
-          if (isConfirmed) monthConfirmedCount++;
-          if (isPending) monthPendingCount++;
+          const pending = (e: typeof events[number]) => e.statusType === 'pending' || e.title.toLowerCase().includes('negociaci');
+          const confirmed = dayEvents.filter(e => !pending(e));
+          const eventItem = confirmed[0] || dayEvents[0];
+          const isConfirmed = confirmed.length > 0;
+          const isPending = !isConfirmed && dayEvents.length > 0;
+          monthConfirmedCount += confirmed.length;
+          monthPendingCount += dayEvents.length - confirmed.length;
 
           const cell = document.createElement('div');
           cell.className = `relative p-1.5 sm:p-2.5 min-h-[60px] sm:min-h-[85px] border-b border-white/5 flex flex-col justify-between transition-all duration-200 group ${
@@ -319,17 +309,31 @@ const serializedEvents = JSON.stringify(
                 ? 'bg-gold-bruna/20 text-gold-bruna border border-gold-bruna/30' 
                 : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
             }`;
-            eventSnippet.textContent = eventItem.title;
+            eventSnippet.textContent = dayEvents.length > 1 ? dayEvents.length + ' shows' : eventItem.title;
+            cell.tabIndex = 0;
+            cell.setAttribute('role','button');
+            cell.setAttribute('aria-label', day + ' de ' + monthNames[currentMonth] + ', ' + dayEvents.map(e=>e.title).join(', '));
+            cell.addEventListener('click', () => {
+              popover?.classList.add('hidden');
+              selection.replaceChildren(...dayEvents.map(e => {
+                const row = document.createElement('p');
+                row.textContent = [day + ' de ' + monthNames[currentMonth], e.title, e.venue === e.title ? '' : e.venue, e.location, pending(e) ? 'En negociación' : 'Confirmado'].filter(Boolean).join(' · ');
+                return row;
+              }));
+            });
+            cell.addEventListener('keydown', ev => {
+              if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); cell.click(); }
+            });
             cell.appendChild(eventSnippet);
 
             // Eventos hover para el popover informativo
             cell.addEventListener('mouseenter', (ev) => {
               if (!popover) return;
-              popoverTitle!.textContent = eventItem.title;
-              popoverPlace!.textContent = `📍 ${eventItem.venue || ''} ${eventItem.location ? `· ${eventItem.location}` : ''}`.trim();
+              popoverTitle!.textContent = dayEvents.map(e=>e.title).join(' · ');
+              popoverPlace!.textContent = dayEvents.map(e=>[e.venue,e.location].filter(Boolean).join(' · ')).join(' / ');
               if (isConfirmed) {
                 popoverIcon!.textContent = '⭐';
-                popoverBadge!.textContent = 'SHOW CONFIRMADO';
+                popoverBadge!.textContent = dayEvents.length > 1 ? 'VARIOS SHOWS' : 'SHOW CONFIRMADO';
                 popoverBadge!.className = 'text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-gold-bruna text-black';
               } else {
                 popoverIcon!.textContent = '✨';

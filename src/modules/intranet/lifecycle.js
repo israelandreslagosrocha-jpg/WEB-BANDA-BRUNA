@@ -1,4 +1,4 @@
-const chileDay=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+import {dayKey as chileDay} from './time.js';
 export function isPastActivity(entry,entries=[],officialEvents=[],now=new Date()){
  let item=entry;
  if(entry.event_context){

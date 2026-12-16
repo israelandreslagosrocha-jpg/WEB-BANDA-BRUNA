@@ -8,7 +8,7 @@ import {
 } from '../services/socialApi.js';
 import socialStats from '../data/socialStats.json';
 import { supabase } from '../services/supabaseClient.js';
-import FeaturedAlbum from '../components/FeaturedAlbum.astro';
+import FeaturedSingle from '../components/FeaturedSingle.astro';
 import QuoteForm from '../components/forms/QuoteForm.astro';
 import EventSlider from '../components/events/EventSlider.astro';
 import UpcomingEventFlyerCarousel from '../components/events/UpcomingEventFlyerCarousel.astro';
@@ -561,8 +561,8 @@ const fallbackEditorialPosts = [
       <!-- Columna 2: Flyers de eventos futuros o imagen de respaldo -->
       <UpcomingEventFlyerCarousel events={upcomingEvents} />
 
-      <!-- El álbum ocupa el espacio del monitor radial retirado. -->
-      <FeaturedAlbum compact />
+      <!-- Sencillo destacado con acceso directo a plataformas. -->
+      <FeaturedSingle />
 
     </div>
   </section>

@@ -1,3 +1,4 @@
+import { recordVisit } from '../../services/webMetrics.js';
 import { createServiceSupabaseClient, jsonResponse } from '../../services/serverAuth.js';
 import {
   allowPublicSubmission,
@@ -86,6 +87,7 @@ export async function POST({ request }) {
       return jsonResponse({ success: false, error: 'No se pudo registrar la solicitud.' }, 500);
     }
 
+    if (import.meta.env.PUBLIC_WEB_METRICS_ENABLED === 'true') await recordVisit(supabase,body.visitId,'sent');
     return jsonResponse({ success: true }, 201);
   } catch (error) {
     console.error('[quote] Error interno:', error.message);

@@ -13,3 +13,20 @@ assert.equal(officialAgenda([],[linked])[0].official_missing,true);
 assert.equal(officialAgenda([{...source,fecha:'2027-06-01'}],[linked])[0].starts_at,'2027-06-01T23:00:00.000Z');
 const html=agendaView(officialAgenda([source],[]),{year:2026,month:10,selectedDay:''},()=>'<p>Ficha</p>');assert.ok(html.includes('Hora por confirmar'));assert.ok(!html.includes('12:00 h'));assert.ok(html.includes('Agenda oficial'));
 console.log('OK: agenda oficial, vínculo sin duplicar, cambio de fecha/lugar, hora de Chile e información no publicada.');
+
+const doubleDate=officialAgenda([
+ {...source,id:'one',nombre:'Olimpo',fecha:'2026-12-19'},
+ {...source,id:'two',nombre:'Expo',fecha:'2026-12-19'},
+ {...source,id:'next',nombre:'Otro mes',fecha:'2027-01-01'}
+],[{...independent,starts_at:'2026-12-10T01:00:00Z'}]);
+for(const role of ['miembro','director','jefatura']){
+ const show=selectedDay=>agendaView(doubleDate,{year:2026,month:11,selectedDay},()=>'',role);
+ const month=show('');
+ assert.match(month,/19 de diciembre de 2026: 2 actividades/);
+ assert.match(month,/9 de diciembre de 2026: 1 actividad/);
+ assert(!month.includes('Otro mes'));
+ const table=show('2026-12-19').split('<tbody>')[1];
+ assert(table.includes('Expo')&&table.includes('Olimpo')&&!table.includes('Ensayo'));
+ assert(show('2026-12-18').includes('No hay actividades'));
+}
+assert.equal(dayKey('2026-12-19'),'2026-12-19');

@@ -1,0 +1,25 @@
+<section id="tab-visitas" class="tab-pane hidden">
+  <div class="flex flex-wrap gap-4 justify-between items-center mb-6">
+    <h2 class="font-title text-xl font-bold">Visitas y cotizaciones</h2>
+    <select id="visit-days" aria-label="Período del informe" class="bg-slate-950 border border-white/20 rounded-lg p-3 text-sm">
+      <option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option>
+    </select>
+    <button id="visit-refresh" class="text-sm text-gold-bruna underline">Actualizar</button>
+  </div>
+  <p id="visit-status" role="status" class="text-sm text-slate-300"></p>
+  <div id="visit-data" hidden>
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 my-5">
+      {Object.entries({sessions:'Sesiones de visita',views:'Páginas vistas',booking:'Visitas a Contrataciones',seen:'Vieron el formulario',started:'Empezaron a cotizar',sent:'Solicitudes registradas',completed:'Sesiones con envío',pending:'En curso',abandoned:'Abandonos estimados',whatsapp:'Clic en WhatsApp',switched:'Iniciaron y usaron WhatsApp sin enviar',conversion:'Conversión del formulario'}).map(([key,label])=>(
+        <div class="bg-slate-950/60 border border-white/10 rounded-xl p-4">
+          <strong data-metric={key} class="block text-2xl font-title text-gold-bruna">—</strong>
+          <span class="text-xs text-slate-300">{label}</span>
+        </div>
+      ))}
+    </div>
+    <div class="text-sm leading-relaxed text-slate-400 space-y-2">
+      <p>Las visitas se cuentan por sesión de pestaña, con 30 minutos de inactividad. Una persona puede generar varias sesiones. Se usa la fecha de inicio en Chile.</p>
+      <p>Los formularios de toda la web cuentan. La conversión indica qué porcentaje de las sesiones que empezaron a cotizar registró al menos una solicitud.</p>
+      <p>El abandono se estima tras 30 minutos sin actividad registrada, sin envío y sin clic en WhatsApp. Los clics se cuentan una vez por sesión y no confirman una conversación.</p>
+    </div>
+  </div>
+</section>

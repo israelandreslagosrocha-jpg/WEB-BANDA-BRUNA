@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import FeaturedAlbum from '../components/FeaturedAlbum.astro';
+import { featuredSingle } from '../data/featuredSingle.js';
 import { featuredAlbum } from '../data/featuredAlbum.js';
 import { getSpotifyAlbum } from '../services/socialApi.js';
 
@@ -8,6 +9,7 @@ const spotifyData = getSpotifyAlbum();
 
 // Lanzamientos oficiales con sus portadas cuadradas originales
 const discographyReleases = [
+  featuredSingle,
   featuredAlbum,
   {
     title: "Ahogado en un Bar",
@@ -227,7 +229,7 @@ const discographyReleases = [
               <div class="absolute top-3 right-3 bg-black/80 backdrop-blur-md border border-white/10 text-gold-bruna text-[11px] font-bold font-mono px-2.5 py-0.5 rounded-md shadow-md">
                 {release.year}
               </div>
-              {release.link === featuredAlbum.link && (
+              {release.link === featuredSingle.link && (
                 <span class="absolute bottom-3 left-3 z-10 rounded-md bg-gold-bruna text-black px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider shadow-lg">
                   Nuevo lanzamiento
                 </span>
@@ -253,12 +255,12 @@ const discographyReleases = [
               <div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between">
                 <span class="text-xs text-slate-400 font-mono font-semibold">{release.year}</span>
                 <a 
-                  href={release.spotifyUrl} 
-                  target="_blank" 
+                  href={release.link === featuredAlbum.link ? featuredAlbum.link : release.spotifyUrl}
+                  target={release.link === featuredAlbum.link ? '_self' : '_blank'}
                   rel="noopener" 
                   class="text-[10px] text-green-400 hover:text-green-300 font-bold uppercase tracking-wider flex items-center gap-1"
                 >
-                  <span>Escuchar</span>
+                  <span>{release.link === featuredAlbum.link ? 'Elegir plataforma' : 'Escuchar'}</span>
                   <span>🎧</span>
                 </a>
               </div>

@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import FeaturedAlbum from '../components/FeaturedAlbum.astro';
-import { featuredAlbum } from '../data/featuredAlbum.js';
+import { featuredAlbum, additionalAlbumPlatforms } from '../data/featuredAlbum.js';
 import { supabase } from '../services/supabaseClient.js';
 import { getNews } from '../services/socialApi.js';
 import launchStats from '../data/launchStats.json';
@@ -89,7 +89,11 @@ if (isPatrio) {
   // El álbum digital y el video de la sesión comparten esta landing.
   lanzamiento.tipo = 'album';
   lanzamiento.nombre = featuredAlbum.title;
-  lanzamiento.plataformas_links = { ...lanzamiento.plataformas_links, spotify: featuredAlbum.spotifyUrl };
+  lanzamiento.plataformas_links = {
+    ...lanzamiento.plataformas_links,
+    spotify: featuredAlbum.spotifyUrl,
+    ...Object.fromEntries(additionalAlbumPlatforms.map(platform => [platform.key, platform.url]))
+  };
 }
 const launchStatsForThisSlug = (launchStats && launchStats.slug === lanzamiento.slug) ? launchStats : null;
 const youtubeViews = lanzamiento.plataformas_links?.youtube_views != null ? dbViews : Number(launchStatsForThisSlug?.youtube_views) || 0;

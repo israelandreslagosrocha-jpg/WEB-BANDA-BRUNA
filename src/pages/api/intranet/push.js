@@ -1,5 +1,5 @@
 import { intranetAuth } from '../../../modules/intranet/auth.js';
-import { validateSubscription,validEndpoint } from '../../../modules/intranet/pushValidation.js';
+import { registrationFailure,validateSubscription,validEndpoint } from '../../../modules/intranet/pushValidation.js';
 import { jsonResponse } from '../../../services/serverAuth.js';
 export const prerender=false;
 const env=n=>process.env[n]||import.meta.env[n];
@@ -14,7 +14,11 @@ export async function POST({request}){
   const raw=await request.text();if(raw.length>5000)return jsonResponse({error:'Solicitud demasiado extensa.'},413);
   const subscription=validateSubscription(JSON.parse(raw));
   const {error}=await auth.client.from('intranet_push_subscriptions').upsert({user_id:auth.user.id,member_email:auth.user.email.toLowerCase(),endpoint:subscription.endpoint,subscription},{onConflict:'endpoint'});
-  if(error)return jsonResponse({error:'No se pudo guardar el dispositivo. Revisa la activación de notificaciones en Supabase.'},400);
+  if(error){
+   const failure=registrationFailure(error.code);
+   console.error('intranet.push.registration', {code:error.code || 'unavailable'});
+   return jsonResponse({error:failure.error},failure.status);
+  }
   return jsonResponse({ok:true});
  }catch{return jsonResponse({error:'Suscripción inválida.'},400);}
 }

@@ -234,6 +234,7 @@ const resolvedCategories = categories || DEFAULT_CATEGORIES;
 </div>
 
 <script>
+  import { visitId } from '../../utils/visit.js';
   import { sendEmail } from '../../services/emailService.js';
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -361,6 +362,7 @@ const resolvedCategories = categories || DEFAULT_CATEGORIES;
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            visitId: visitId(),
             nombre: nameVal,
             telefono: phoneVal,
             email: emailVal,
