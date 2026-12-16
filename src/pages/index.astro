@@ -1430,6 +1430,7 @@ const fallbackEditorialPosts = [
 
   <!-- Interactive Scripts (Sliders, Counters, Video Player Modals) -->
   <script>
+    import { extractYouTubeId } from '../services/videoMetaFetcher.js';
     import { escapeHtml, safeRating } from '../utils/escapeHtml.js';
 
     // HERO BACKGROUND SLIDER LOGIC
@@ -1596,10 +1597,31 @@ const fallbackEditorialPosts = [
       const galleryBtn = document.getElementById('index-event-video-gallery-btn') as HTMLAnchorElement;
       const closeBtn = document.getElementById('close-event-video-modal');
 
-      if (!modal || !player) return;
+      const youtube = document.querySelector<HTMLIFrameElement>('#event-youtube-player');
+      const link = document.querySelector<HTMLAnchorElement>('#event-youtube-link');
+      if (!modal || !player || !youtube || !link) return;
+      let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
+      function stopPlayback() {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        youtube.removeAttribute('src');
+      }
 
       function openModal(videoUrl: string, title: string, galleryUrl?: string) {
-        player.src = videoUrl;
+        clearTimeout(closeTimer);
+        stopPlayback();
+        const id = extractYouTubeId(videoUrl);
+        player.hidden = Boolean(id);
+        youtube.hidden = link.hidden = !id;
+        if (id) {
+          youtube.title = title || 'Resumen del evento en YouTube';
+          youtube.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`;
+          link.href = `https://www.youtube.com/watch?v=${id}`;
+        } else {
+          player.src = videoUrl;
+        }
         if (titleEl) titleEl.textContent = title || 'Resumen de Show';
         if (galleryBtn) {
           galleryBtn.href = galleryUrl || '/galeria';
@@ -1609,17 +1631,14 @@ const fallbackEditorialPosts = [
           modal.classList.remove('opacity-0');
           if (modalCard) modalCard.classList.remove('scale-95');
         }, 10);
-        player.play().catch(() => {});
+        if (!id) player.play().catch(() => {});
       }
 
       function closeModal() {
+        stopPlayback();
         modal.classList.add('opacity-0');
         if (modalCard) modalCard.classList.add('scale-95');
-        setTimeout(() => {
-          modal.classList.add('hidden');
-          player.pause();
-          player.src = '';
-        }, 300);
+        closeTimer = setTimeout(() => modal.classList.add('hidden'), 300);
       }
 
       document.querySelectorAll('[data-open-event-video]').forEach(el => {
@@ -1841,8 +1860,11 @@ const fallbackEditorialPosts = [
       </div>
       <!-- Reproductor de Video -->
       <div class="relative aspect-video bg-black flex items-center justify-center">
-        <video id="event-video-player" controls class="w-full h-full object-contain"></video>
+        <video id="event-video-player" controls playsinline class="w-full h-full object-contain"></video>
+        <iframe id="event-youtube-player" hidden class="w-full h-full" title="Resumen del evento en YouTube"
+          allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
+      <a id="event-youtube-link" hidden target="_blank" rel="noopener noreferrer" class="text-gold-bruna text-center text-sm py-3 underline">Ver en YouTube ↗</a>
       <!-- Footer del Modal -->
       <div class="p-3.5 bg-slate-950/90 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
         <span class="flex items-center gap-1.5 font-light">
