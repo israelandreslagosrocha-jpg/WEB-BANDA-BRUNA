@@ -1,4 +1,5 @@
-type Greeting = { name: string } & (
+type Greeting = { name: string; instagram?: ReturnType<typeof instagramPost> } & (
+  | { instagram: ReturnType<typeof instagramPost>; youtubeId?: never; videoUrl?: never }
   | { youtubeId: string; videoUrl?: never }
   | { youtubeId?: never; videoUrl: string }
 );
@@ -31,7 +32,10 @@ export const anniversary = {
   ticketUrl: 'https://www.passline.com/eventos/aniversario-banda-bruna',
   ticketLabel: 'Ver entradas en Passline',
   offer: instagramPost('DgxdjWEsNsA'),
+  tvn: instagramPost('DhElsEisxEY'),
   greetings: [
+    { name: 'Rancherito del Pueblo', instagram: instagramPost('Dg-lIGpsXFX') },
+    { name: 'Fa.De.Lua', instagram: instagramPost('DgGFjKmx2QD') },
     {
       name: 'Bernabé Cuevas',
       videoUrl: 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1796169721/Saludo_Bernabe_Cuevas_xsjtoq.mp4',
@@ -46,11 +50,11 @@ export const anniversary = {
     },
   ] as Greeting[],
   updates: [
+    { title: 'Aniversario · 07', ...instagramPost('Dg_x2bfBve6') },
     { title: 'Aniversario · 06', ...instagramPost('Dg2z-HvPaGq') },
     { title: 'Aniversario · 05', ...instagramPost('DgSl3-sB96n') },
     { title: 'Aniversario · 04', ...instagramPost('DgLkckRiX2d', true) },
-    { title: 'Aniversario · 03', ...instagramPost('DgLjXmbCb8F', true) },
-    { title: 'Aniversario · 02', ...instagramPost('DgGFjKmx2QD') },
+    { title: 'Aniversario · 03', link: instagramPost('DgLjXmbCb8F', true).link, description: 'Abre esta publicación directamente en Instagram.' },
     {
       title: 'Anuncio oficial de la Fiesta Aniversario',
       description: 'Banda Bruna anuncia su fiesta aniversario del 19 de diciembre.',

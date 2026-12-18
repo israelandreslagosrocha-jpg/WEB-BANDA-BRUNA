@@ -64,6 +64,7 @@ const countdownUnits = [
         <p id="anniversary-date-status" class="mt-6 font-title text-xl font-bold text-gold-bruna" hidden></p>
 
         <nav aria-label="Secciones del aniversario" class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+          <a href="#tvn" class="text-gold-bruna underline underline-offset-4">Banda Bruna en TVN</a>
           <a href="#saludos" class="underline decoration-gold-bruna underline-offset-4">Saludos escritos</a>
           <a href="#videos-saludos" class="underline decoration-gold-bruna underline-offset-4">Videos de saludos</a>
           <a href="#novedades" class="underline decoration-gold-bruna underline-offset-4">Novedades</a>
@@ -86,6 +87,15 @@ const countdownUnits = [
 
   <div class="party text-white">
     <div class="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-10">
+      <section id="tvn" aria-labelledby="tvn-title" class="scroll-mt-24 grid items-center gap-6 rounded-3xl border border-pink-400/60 bg-black/40 p-3 sm:p-8 lg:grid-cols-2">
+        <div class="text-center py-4">
+          <p class="kicker">★ Destacado ★</p>
+          <h2 id="tvn-title" class="font-title text-4xl font-black sm:text-5xl">¡Salimos en TVN!</h2>
+          <p class="mt-4">Mira nuestra aparición en TVN en la previa del tercer aniversario.</p>
+          <a href={anniversary.tvn.link.url} target="_blank" rel="noopener noreferrer" class="inline-block mt-5 rounded-full bg-gold-bruna px-5 py-3 text-black font-bold">Ver en Instagram ↗</a>
+        </div>
+        <iframe data-anniversary-post src={anniversary.tvn.instagramEmbedUrl} title="Banda Bruna en TVN" loading="lazy" class="mx-auto block min-h-[clamp(480px,135vw,740px)] h-[620px] w-full max-w-[540px] rounded-xl bg-white"></iframe>
+      </section>
       <section id="como-llegar" class="grid scroll-mt-24 items-center gap-7 lg:grid-cols-2" aria-labelledby="guest-title">
         <div class="min-w-0">
           <p class="kicker">En vivo en Olimpo Club</p>
@@ -141,9 +151,14 @@ const countdownUnits = [
         {anniversary.greetings.length ? (
           <div id="greetings-carousel" class="relative" role="region" aria-roledescription="carrusel" aria-labelledby="greetings-title">
             <div class="stage">
-            {anniversary.greetings.map(({ name, youtubeId, videoUrl }, index) => (
+            {anniversary.greetings.map(({ name, youtubeId, videoUrl, instagram }, index) => (
               <article data-greeting-slide hidden={index !== 0} class="overflow-hidden rounded-2xl border border-white/15">
-                {youtubeId ? (
+                {instagram ? (
+                  <div>
+                    <iframe data-anniversary-post src={instagram.instagramEmbedUrl} title={`Invitación de ${name}`} loading="lazy" allowfullscreen class="block w-full h-[580px] bg-white"></iframe>
+                    <a href={instagram.link.url} target="_blank" rel="noopener noreferrer" class="block pt-4 text-center underline">Ver invitación en Instagram ↗</a>
+                  </div>
+                ) : youtubeId ? (
                   <iframe class="block aspect-[4/3] w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`} title={`Saludo de ${name}`} loading="lazy" allowfullscreen></iframe>
                 ) : (
                   <video poster={videoUrl?.includes('res.cloudinary.com/') ? videoUrl.replace('/upload/', '/upload/so_1,w_640,f_jpg/').replace(/\.mp4$/, '.jpg') : undefined} src={videoUrl} controls playsinline preload="none" aria-label={`Saludo de ${name}`} class="block aspect-[4/3] w-full bg-black object-contain"></video>
@@ -308,7 +323,8 @@ const countdownUnits = [
   #saludos .lights,#videos-saludos .lights{left:calc(50% - 50vw);width:100vw;z-index:-1}
   #wishes-title,#greetings-title{text-align:center;font-size:clamp(1.85rem,4vw,3.5rem);line-height:1.07;font-weight:900;text-wrap:balance;text-shadow:0 0 26px #fc52c9;margin-bottom:2rem}
   .stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;isolation:isolate}
-  .stage :global([data-place]){grid-area:1/1;min-width:0;width:min(83%,510px);background:#241039;border:1px solid #ff9dcf;border-radius:24px;box-shadow:0 0 26px #ff31b859;transition:transform .65s ease,opacity .6s;overflow:hidden}
+  .stage :global([data-place]){grid-area:1/1;min-width:0;width:min(92%,510px);background:#241039;border:1px solid #ff9dcf;border-radius:24px;box-shadow:0 0 26px #ff31b859;transition:transform .65s ease,opacity .6s;overflow:hidden}
+  #greetings-carousel .stage :global([data-place]:not([data-place=center])){max-height:360px}
   .stage :global([data-place=center]){z-index:2}
   .stage :global([data-place=left]),.stage :global([data-place=right]){opacity:.66;transform:translateX(-81%) scale(.8) rotate(-5deg);border-color:#71eaff;box-shadow:0 0 30px #34deff66}
   .stage :global([data-place=right]){transform:translateX(81%) scale(.8) rotate(5deg)}
