@@ -1,7 +1,10 @@
 ---
+import PartyControls from '../components/PartyControls.astro';
 import Layout from '../layouts/Layout.astro';
 import { anniversary } from '../data/anniversary';
 
+const address = 'San Martín 697, Temuco';
+const destination = encodeURIComponent(address + ', Chile');
 const updates = [...anniversary.updates].sort((a, b) => (b.published?.date ?? '').localeCompare(a.published?.date ?? ''));
 const countdownUnits = [
   ['days', 'Días'],
@@ -30,17 +33,25 @@ const countdownUnits = [
       }
     });
   </script>
-  <section class="relative isolate overflow-hidden bg-[#100814] text-white" aria-labelledby="anniversary-title">
+  <section class="party-hero relative isolate overflow-hidden bg-[#100814] text-white" aria-labelledby="anniversary-title">
     <img src={anniversary.photo} alt="" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#100814] via-[#100814]/90 to-[#100814]/65"></div>
-    <div class="mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:py-24">
+    <div class="lights" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:py-24">
       <div class="min-w-0">
+        <p class="birthday">★ 3 años de cumbia ★</p>
         <time datetime={anniversary.date} class="font-title text-sm font-bold uppercase tracking-[0.2em] text-gold-bruna">{anniversary.dateLabel}</time>
         <h1 id="anniversary-title" class="mt-4 max-w-3xl font-title text-[clamp(2rem,10vw,3rem)] font-black uppercase leading-[0.95] sm:text-7xl">
           Fiesta Aniversario <span class="block text-gold-bruna">Banda Bruna</span>
         </h1>
 
-        <div id="anniversary-countdown" class="mt-8" aria-label="Cuenta regresiva" hidden>
+        <div class="mt-6 rounded-2xl border border-amber-300/60 bg-black/55 p-5">
+          <p class="text-lg font-bold">¡Celebramos todo el día!</p>
+          <p class="mt-3 font-title text-2xl font-black text-gold-bruna">Olimpo Club · Puertas a las <time datetime="2026-12-19T21:00:00-03:00">21:00 hrs</time></p>
+          <a href="#como-llegar" class="inline-block py-2 underline underline-offset-4">{address} · Ver mapa ↓</a>
+        </div>
+        <div id="anniversary-countdown"  class="mt-8" aria-label="Cuenta regresiva" hidden>
+          <p class="mb-2 font-semibold">Falta para nuestro aniversario</p>
           <dl class="grid max-w-md grid-cols-4 gap-1 sm:gap-3" role="timer" aria-live="off">
             {countdownUnits.map(([key, label]) => (
               <div class="rounded-xl border border-white/20 bg-black/50 px-0.5 py-2 text-center sm:p-4">
@@ -53,7 +64,7 @@ const countdownUnits = [
         <p id="anniversary-date-status" class="mt-6 font-title text-xl font-bold text-gold-bruna" hidden></p>
 
         <nav aria-label="Secciones del aniversario" class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-          <a href="#saludos" class="underline decoration-gold-bruna underline-offset-4">Deja tus buenos deseos</a>
+          <a href="#saludos" class="underline decoration-gold-bruna underline-offset-4">Saludos escritos</a>
           <a href="#videos-saludos" class="underline decoration-gold-bruna underline-offset-4">Videos de saludos</a>
           <a href="#novedades" class="underline decoration-gold-bruna underline-offset-4">Novedades</a>
         </nav>
@@ -73,12 +84,43 @@ const countdownUnits = [
     </div>
   </section>
 
-  <div class="bg-[#100814] text-white">
+  <div class="party text-white">
     <div class="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-10">
+      <section id="como-llegar" class="grid scroll-mt-24 items-center gap-7 lg:grid-cols-2" aria-labelledby="guest-title">
+        <div class="min-w-0">
+          <p class="kicker">En vivo en Olimpo Club</p>
+          <h2 id="guest-title" class="font-title text-3xl font-black">Dos invitados cantarán con nosotros</h2>
+          <ul class="mt-6 space-y-4">
+            <li class="rounded-2xl border border-pink-400/60 bg-pink-950/50 p-5">
+              <h3 class="font-title text-2xl font-bold text-gold-bruna">Rancherito del Pueblo</h3>
+              <p>Ganador de los Premios Temucosas</p>
+            </li>
+            <li class="rounded-2xl border border-cyan-400/60 bg-indigo-950/70 p-5">
+              <h3 class="font-title text-2xl font-bold text-gold-bruna">Fa.De.Lua</h3>
+              <p>Tributo a Selena y Gilda</p>
+            </li>
+          </ul>
+        </div>
+        <div class="min-w-0 overflow-hidden rounded-2xl border border-white/30 bg-black/40">
+          <iframe title="Mapa de Olimpo Club en San Martín 697, Temuco" src={`https://www.google.com/maps?q=${destination}&z=17&output=embed`} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" class="block h-64 w-full"></iframe>
+          <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+            <p><strong class="block">Olimpo Club · 21:00 hrs</strong>{address}</p>
+            <a class="rounded-full bg-gold-bruna px-5 py-3 font-bold text-black" href={`https://www.google.com/maps/dir/?api=1&destination=${destination}`} target="_blank" rel="noopener noreferrer">Cómo llegar ↗</a>
+          </div>
+        </div>
+      </section>
       <section id="saludos" class="scroll-mt-24" aria-labelledby="wishes-title">
-        <h2 id="wishes-title" class="font-title text-3xl font-bold">Deja tus buenos deseos</h2>
-        <div class="mt-5 grid gap-6 lg:grid-cols-2">
-          <form id="anniversary-wish-form" method="post" class="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-7">
+        <div class="lights" aria-hidden="true"></div>
+        <div id="written-party" class="relative text-center" aria-roledescription="carrusel" role="region" aria-labelledby="wishes-title">
+          <p class="kicker">★ Aniversario · 3 años ★</p>
+          <h2 id="wishes-title" class="font-title">Sus saludos para Banda Bruna</h2>
+          <p id="anniversary-wishes-status" role="status">Cargando saludos…</p>
+          <ul id="anniversary-wishes" class="stage"></ul>
+          <PartyControls />
+        </div>
+        <div class="relative mx-auto max-w-2xl mt-6">
+          <form id="anniversary-wish-form" method="post" class="space-y-4 rounded-2xl border border-white/15 bg-black/40 p-5 sm:p-7">
+            <h3 class="font-title text-2xl font-bold">Deja tu saludo</h3>
             <p class="text-sm text-slate-300">Los saludos se publican después de una revisión.</p>
             <label class="block text-sm font-semibold">Tu nombre
               <input name="nombre" autocomplete="name" minlength="2" maxlength="80" required class="mt-2 w-full rounded-lg border border-white/20 bg-black/40 p-3" />
@@ -90,37 +132,27 @@ const countdownUnits = [
             <button type="submit" class="rounded-lg bg-gold-bruna px-5 py-3 font-bold text-black hover:bg-amber-300 disabled:opacity-50">Enviar saludo</button>
             <p id="anniversary-wish-status" role="status" class="text-sm text-slate-200"></p>
           </form>
-          <div class="rounded-2xl border border-white/15 p-5 sm:p-7">
-            <h3 class="font-title text-xl font-bold">Mensajes para Banda Bruna</h3>
-            <p id="anniversary-wishes-status" class="mt-3 text-sm text-slate-300">Cargando saludos…</p>
-            <ul id="anniversary-wishes" class="divide-y divide-white/10"></ul>
-          </div>
         </div>
       </section>
 
       <section id="videos-saludos" class="scroll-mt-24" aria-labelledby="greetings-title">
+        <div class="lights" aria-hidden="true"></div>
         <h2 id="greetings-title" class="font-title text-3xl font-bold">Videos de saludos</h2>
         {anniversary.greetings.length ? (
-          <div id="greetings-carousel" class="mx-auto mt-5 max-w-2xl">
+          <div id="greetings-carousel" class="relative" role="region" aria-roledescription="carrusel" aria-labelledby="greetings-title">
+            <div class="stage">
             {anniversary.greetings.map(({ name, youtubeId, videoUrl }, index) => (
               <article data-greeting-slide hidden={index !== 0} class="overflow-hidden rounded-2xl border border-white/15">
                 {youtubeId ? (
                   <iframe class="block aspect-[4/3] w-full bg-black" src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`} title={`Saludo de ${name}`} loading="lazy" allowfullscreen></iframe>
                 ) : (
-                  <video src={videoUrl} controls playsinline preload="none" aria-label={`Saludo de ${name}`} class="block aspect-[4/3] w-full bg-black object-contain"></video>
+                  <video poster={videoUrl?.includes('res.cloudinary.com/') ? videoUrl.replace('/upload/', '/upload/so_1,w_640,f_jpg/').replace(/\.mp4$/, '.jpg') : undefined} src={videoUrl} controls playsinline preload="none" aria-label={`Saludo de ${name}`} class="block aspect-[4/3] w-full bg-black object-contain"></video>
                 )}
                 <h3 class="p-4 font-bold">{name}</h3>
               </article>
             ))}
-            {anniversary.greetings.length > 1 && (
-              <div hidden data-greeting-navigation class="mt-4">
-                <div class="flex items-center justify-between gap-3">
-                  <button type="button" data-greeting-step="-1" class="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-semibold hover:bg-white/10">← Anterior</button>
-                  <span data-greeting-position role="status" class="text-sm tabular-nums text-slate-300">1 de {anniversary.greetings.length}</span>
-                  <button type="button" data-greeting-step="1" class="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-semibold hover:bg-white/10">Siguiente →</button>
-                </div>
-              </div>
-            )}
+            </div>
+            <PartyControls />
           </div>
         ) : <p class="mt-3 text-slate-300">Aquí compartiremos los saludos en video de artistas y amigos de la banda.</p>}
       </section>
@@ -156,29 +188,9 @@ const countdownUnits = [
 <script>
   import { anniversary } from '../data/anniversary';
 
+  import { partyCarousel } from '../utils/partyCarousel';
   const carousel = document.getElementById('greetings-carousel');
-  const slides = carousel?.querySelectorAll<HTMLElement>('[data-greeting-slide]');
-  const navigation = carousel?.querySelector<HTMLElement>('[data-greeting-navigation]');
-  const position = carousel?.querySelector('[data-greeting-position]');
-
-  if (slides && navigation && position) {
-    let current = 0;
-    navigation.hidden = false;
-    navigation.querySelectorAll<HTMLButtonElement>('[data-greeting-step]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const previous = slides[current];
-        previous.querySelector('video')?.pause();
-        // Reload the embed when leaving its slide to stop playback.
-        const embed = previous.querySelector('iframe');
-        if (embed) embed.src = embed.src;
-        previous.hidden = true;
-
-        current = (current + Number(button.dataset.greetingStep) + slides.length) % slides.length;
-        slides[current].hidden = false;
-        position.textContent = `${current + 1} de ${slides.length}`;
-      });
-    });
-  }
+  if (carousel) partyCarousel(carousel, Array.from(carousel.querySelectorAll<HTMLElement>('[data-greeting-slide]')), 7000);
 
   const countdown = document.getElementById('anniversary-countdown');
   const dateStatus = document.getElementById('anniversary-date-status');
@@ -237,9 +249,10 @@ const countdownUnits = [
         const message = document.createElement('p');
         message.className = 'mt-1 whitespace-pre-wrap break-words text-slate-200';
         message.textContent = comment.comentario;
-        item.append(name, message);
+        item.append(message, name);
         wishes.append(item);
       }
+      partyCarousel(document.getElementById('written-party')!, Array.from(wishes.querySelectorAll('li')), 8500);
       wishesStatus.textContent = comments.length ? '' : 'Todavía no hay saludos publicados.';
     } catch {
       wishesStatus.textContent = 'No pudimos cargar los saludos. Intenta recargar la página.';
@@ -281,3 +294,29 @@ const countdownUnits = [
     });
   }
 </script>
+
+<style>
+  .party{overflow:hidden;background:radial-gradient(ellipse at top,#501674,transparent 52%),linear-gradient(#200b39,#10081b)}
+  .party-hero .lights{opacity:.55}
+  .lights{pointer-events:none;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 15% 0,#ff18846b,transparent 45%),radial-gradient(ellipse at 85% 0,#0acfff6b,transparent 45%)}
+  .lights::before,.lights::after{content:'';position:absolute;inset:0 0 auto;height:100%;background:conic-gradient(from 145deg at 12% 0,transparent,#ff6de371 6deg,transparent 14deg),conic-gradient(from 200deg at 88% 0,transparent,#61edff80 9deg,transparent 17deg),conic-gradient(from 165deg at 31% 0,transparent,#ffbf493b 7deg,transparent 13deg);mask-image:linear-gradient(black,transparent 85%);animation:sweep 6s ease-in-out infinite alternate;transform-origin:top}
+  .lights::after{height:60px;background:radial-gradient(circle,#fff8c9 3px,#ffb423 4px,transparent 13px) 0 0/54px 40px repeat-x;filter:drop-shadow(0 0 8px #ff8d13);animation:none}
+  @keyframes sweep{from{transform:skewX(-11deg)}to{transform:skewX(11deg)}}
+  .birthday,.kicker{font-weight:900;text-transform:uppercase;letter-spacing:.17em;color:#ffe482;text-shadow:0 0 15px #f26427;margin-bottom:1rem}
+  .birthday{width:fit-content;background:#9d155b;border:1px solid #ffb176;padding:.65rem 1rem;border-radius:80px;box-shadow:0 0 24px #ff258968;font-size:.85rem}
+  #saludos,#videos-saludos{position:relative;isolation:isolate;padding:64px 0 24px}
+  #saludos .lights,#videos-saludos .lights{left:calc(50% - 50vw);width:100vw;z-index:-1}
+  #wishes-title,#greetings-title{text-align:center;font-size:clamp(1.85rem,4vw,3.5rem);line-height:1.07;font-weight:900;text-wrap:balance;text-shadow:0 0 26px #fc52c9;margin-bottom:2rem}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;isolation:isolate}
+  .stage :global([data-place]){grid-area:1/1;min-width:0;width:min(83%,510px);background:#241039;border:1px solid #ff9dcf;border-radius:24px;box-shadow:0 0 26px #ff31b859;transition:transform .65s ease,opacity .6s;overflow:hidden}
+  .stage :global([data-place=center]){z-index:2}
+  .stage :global([data-place=left]),.stage :global([data-place=right]){opacity:.66;transform:translateX(-81%) scale(.8) rotate(-5deg);border-color:#71eaff;box-shadow:0 0 30px #34deff66}
+  .stage :global([data-place=right]){transform:translateX(81%) scale(.8) rotate(5deg)}
+  .stage :global([data-place=away]){opacity:0;visibility:hidden}
+  #anniversary-wishes :global(li){padding:24px clamp(16px,3vw,36px);background:linear-gradient(130deg,#421566,#211039);overflow-wrap:anywhere}
+  #anniversary-wishes :global(li::before){content:'“';display:block;color:#ffe176;font:72px/.8 Georgia;height:36px}
+  #anniversary-wishes :global(li p:first-child){font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.45;margin-bottom:16px;color:white;max-height:48vh;overflow:auto}
+  #anniversary-wishes :global(li p:last-child){color:#ffda65}
+  #greetings-carousel h3{text-align:center;color:#ffdf81;font-size:1.15rem}
+  @media(prefers-reduced-motion:reduce){.lights::before{animation:none}.stage :global([data-place]){transition:none}}
+</style>

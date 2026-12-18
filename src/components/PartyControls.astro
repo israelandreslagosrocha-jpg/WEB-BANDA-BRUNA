@@ -1,0 +1,14 @@
+<div data-controls hidden>
+  <div class="flex flex-wrap items-center justify-center gap-3 py-5">
+    <button type="button" data-step="-1" aria-label="Anterior">←</button>
+    <span data-count class="text-sm tabular-nums"></span>
+    <button type="button" data-toggle class="text-sm font-bold">Pausar</button>
+    <button type="button" data-step="1" aria-label="Siguiente">→</button>
+  </div>
+</div>
+<style>
+ button{min-width:46px;min-height:46px;border:1px solid #ffffff80;background:#200e40;border-radius:40px;cursor:pointer}
+ button[data-step]{font-size:22px}
+ button[data-toggle]{background:#ffda65;color:#260d3d;min-width:110px}
+ button:hover,button:focus-visible{box-shadow:0 0 18px #ff59da;border-color:white}
+</style>
