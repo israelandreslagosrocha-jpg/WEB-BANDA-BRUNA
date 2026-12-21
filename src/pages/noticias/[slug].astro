@@ -1,4 +1,5 @@
 ---
+import { singleNewsDraft, singleContent } from '../../data/hoyTeExtranoNews';
 import Layout from '../../layouts/Layout.astro';
 import { supabase } from '../../services/supabaseClient.js';
 import { temucosasNews, temucosasNewsDraft, galaResult } from '../../data/temucosasNews';
@@ -32,6 +33,12 @@ async function loadNews(slug: string | undefined) {
 
   if (!newsList) return getNews().find(item => item.slug === slug);
   if (!savedNews) return null;
+  if (slug === singleNewsDraft.slug) return {
+    ...singleNewsDraft,
+    ...savedNews,
+    category: singleNewsDraft.category,
+    hasEditedContent: savedNews.content !== singleContent,
+  };
   if (slug === galaResult.slug) return {
     ...savedNews,
     category: 'Premios Temucosas',
@@ -60,6 +67,26 @@ if (!news) return new Response(null, { status: 404 });
   title={`${news.title} | Banda Bruna`} 
   description={news.summary}
 >
+  {news.posts && (
+  <script is:inline>
+    // Instagram informa la altura de cada publicación al cargar y al cambiar de ancho.
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://www.instagram.com' || !event.source) return;
+      let message = event.data;
+      if (typeof message === 'string') {
+        try { message = JSON.parse(message); } catch { return; }
+      }
+      const height = message?.details?.height;
+      if (message?.type !== 'MEASURE' || !Number.isFinite(height) || height < 200 || height > 1800) return;
+      for (const frame of document.querySelectorAll('iframe[data-single-post]')) {
+        if (frame.contentWindow === event.source) {
+          frame.style.height = Math.ceil(height) + 'px';
+          break;
+        }
+      }
+    });
+  </script>
+  )}
   <article class="max-w-4xl mx-auto px-6 py-16 md:py-24">
     
     <!-- Breadcrumbs / Back button -->
@@ -123,7 +150,7 @@ if (!news) return new Response(null, { status: 404 });
           alt={news.imageAlt || news.title}
           class:list={[
             "w-full h-auto object-center",
-            news.slug === temucosasNews.slug ? "max-h-[680px] object-contain" : "max-h-[500px] object-cover",
+            news.posts || news.slug === temucosasNews.slug ? "max-h-[680px] object-contain" : "max-h-[500px] object-cover",
           ]}
         />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/20 to-transparent"></div>
@@ -152,12 +179,23 @@ if (!news) return new Response(null, { status: 404 });
               )}
             </section>
           ))}
-          <details class="rounded-xl border border-white/10 bg-slate-900/60 p-5">
+          {news.posts && (
+            <section class="space-y-5">
+              <h2 class="font-title text-2xl font-bold text-white">El lanzamiento en Instagram</h2>
+              {news.posts.map((url: string, i: number) => (
+                <div class="mx-auto max-w-[500px]">
+                  <iframe data-single-post src={url + 'embed/'} title={`Hoy te extraño en Instagram · ${i + 1}`} loading="lazy" class="w-full rounded-xl bg-white h-[clamp(500px,155vw,850px)]"></iframe>
+                  <a href={url} target="_blank" rel="noopener noreferrer" class="text-sm text-gold-bruna underline">Ver publicación en Instagram ↗</a>
+                </div>
+              ))}
+            </section>
+          )}
+          {news.nominees && <details class="rounded-xl border border-white/10 bg-slate-900/60 p-5">
             <summary class="cursor-pointer font-semibold text-white">Nominados al 29 de noviembre · «Artista, músico o banda»</summary>
             <ol class="mt-4 grid list-decimal gap-x-10 gap-y-2 pl-6 text-sm sm:grid-cols-2">
               {news.nominees.map(name => <li class:list={{ 'font-bold text-gold-bruna': name === 'Banda Bruna' }}>{name}</li>)}
             </ol>
-          </details>
+          </details>}
         </div>
       ) : (
         <div class="text-slate-300 font-light leading-relaxed text-base md:text-lg whitespace-pre-line space-y-6">

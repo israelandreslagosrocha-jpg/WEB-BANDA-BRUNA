@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import FeaturedAlbum from '../components/FeaturedAlbum.astro';
+import FeaturedSingle from '../components/FeaturedSingle.astro';
 import { featuredSingle } from '../data/featuredSingle.js';
 import { featuredAlbum } from '../data/featuredAlbum.js';
 import { getSpotifyAlbum } from '../services/socialApi.js';
@@ -73,13 +73,13 @@ const discographyReleases = [
 <Layout title="Música | Banda Bruna - Discografía y Plataformas de Streaming" description="Escucha a Banda Bruna. Catálogo de canciones, reproductor de Spotify oficial, y enlaces a YouTube Music, Apple Music y Deezer.">
   <section class="max-w-6xl mx-auto px-6 py-16 md:py-24">
     
-    <div class="text-center mb-16">
+    <div class="text-center mb-8">
       <span class="text-gold-bruna text-sm tracking-widest font-semibold uppercase block mb-1">DISCOGRAFÍA</span>
       <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-title uppercase">NUESTRA MÚSICA</h1>
       <div class="w-12 h-0.5 bg-gold-bruna mx-auto mt-4"></div>
     </div>
 
-    <FeaturedAlbum />
+    <FeaturedSingle wide />
     <!-- 1. Reproductor de Spotify (Izquierda) + Temas Más Escuchados y Plataformas (Derecha) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
       

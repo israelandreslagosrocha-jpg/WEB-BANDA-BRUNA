@@ -1,4 +1,5 @@
 ---
+import { singleNewsDraft } from '../data/hoyTeExtranoNews';
 import Layout from '../layouts/Layout.astro';
 import { supabase } from '../services/supabaseClient.js';
 import { temucosasNews, galaResult } from '../data/temucosasNews';
@@ -38,7 +39,7 @@ const newsList = dbNews
         title: item.titulo,
         summary: item.resumen || '',
         image: item.imagen_principal || '/assets/images/default_news.webp',
-        category: item.slug === galaResult.slug ? 'Premios Temucosas' : item.slug === temucosasNews.slug ? 'Nominación' : item.enlace_externo ? 'Externo' : 'Noticia',
+        category: item.slug === singleNewsDraft.slug ? singleNewsDraft.category : item.slug === galaResult.slug ? 'Premios Temucosas' : item.slug === temucosasNews.slug ? 'Nominación' : item.enlace_externo ? 'Externo' : 'Noticia',
         publishedAt: formattedDate
       };
     })

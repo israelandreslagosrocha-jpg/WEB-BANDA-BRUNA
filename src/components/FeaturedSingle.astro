@@ -1,12 +1,15 @@
 ---
 import { featuredSingle as song } from '../data/featuredSingle.js';
+interface Props { wide?: boolean }
+const { wide = false } = Astro.props;
 ---
-<section aria-labelledby="single-title" class="rounded-2xl border border-gold-bruna/30 bg-gradient-to-br from-[#172242] to-[#080e20] p-5 sm:p-6 shadow-xl">
-  <a href={song.spotifyUrl} target="_blank" rel="noopener noreferrer" aria-label="Escuchar Hoy te extraño en Spotify" class="block mb-5">
-    <img src={song.cover} alt="Portada de Hoy te extraño de Banda Bruna" width="800" height="800" loading="lazy" class="rounded-xl w-full aspect-square shadow-lg" />
+<section aria-labelledby="single-title" class:list={["rounded-2xl border border-gold-bruna/30 bg-gradient-to-br from-[#172242] to-[#080e20] p-5 sm:p-6 shadow-xl", wide && "mb-12 grid items-center gap-5 md:grid-cols-[minmax(0,2fr)_3fr] md:gap-10 md:p-8"]}>
+  <a href={song.spotifyUrl} target="_blank" rel="noopener noreferrer" aria-label="Escuchar Hoy te extraño en Spotify" class:list={["block", !wide && "mb-5"]}>
+    <img src={song.cover} alt="Portada de Hoy te extraño de Banda Bruna" width="800" height="800" loading={wide ? 'eager' : 'lazy'} class="rounded-xl w-full aspect-square shadow-lg" />
   </a>
+  <div>
   <span class="text-gold-bruna font-bold uppercase text-xs tracking-widest">Nuevo sencillo</span>
-  <h2 id="single-title" class="font-title font-extrabold text-white text-3xl mt-2">{song.title}</h2>
+  <h2 id="single-title" class:list={["font-title font-extrabold text-white text-3xl mt-2", wide && "lg:text-5xl"]}>{song.title}</h2>
   <p class="text-slate-300 text-sm mt-2">Ya disponible en todas las plataformas digitales.</p>
   <nav aria-label="Escuchar Hoy te extraño" class="grid grid-cols-2 gap-2 mt-5">
     {song.platforms.map((platform,index) => (
@@ -16,4 +19,5 @@ import { featuredSingle as song } from '../data/featuredSingle.js';
       </a>
     ))}
   </nav>
+  </div>
 </section>

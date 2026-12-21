@@ -13,6 +13,7 @@ assert.ok(!featuredAlbum.youtubeMusicUrl.includes('yXvWp-3sNuM'), 'No confundir 
 const home = await readFile(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 assert.equal((home.match(/<FeaturedSingle \/>/g) || []).length, 1, 'No duplicar sencillo en portada');
 const music = await readFile(new URL('../src/pages/musica.astro', import.meta.url), 'utf8');
+assert.ok(music.includes('<FeaturedSingle wide />') && !music.includes('<FeaturedAlbum'));
 assert.match(music, /const discographyReleases = \[\s*featuredSingle,\s*featuredAlbum,/);
 assert.ok(music.includes('Elegir plataforma'));
 const landing = await readFile(new URL('../src/pages/[slug].astro', import.meta.url), 'utf8');
