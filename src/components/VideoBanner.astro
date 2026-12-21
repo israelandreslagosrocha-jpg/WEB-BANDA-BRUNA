@@ -1,0 +1,37 @@
+---
+const base = 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1797872275/';
+---
+<a id="campaign-banner-container" href="/fiesta-aniversario-banda-bruna" aria-label="Banda Bruna · Así celebramos nuestros 3 años" class="block w-full bg-black">
+  <video
+    data-bruna-banner
+    data-mobile={base + 'bruna-movil_vhaksf.mp4'}
+    data-desktop={base + 'bruna-escritorio_lqunvo.mp4'}
+    class="block w-full aspect-[6/1] lg:aspect-[2400/128] object-contain cursor-pointer"
+    muted playsinline loop aria-hidden="true"
+  ></video>
+</a>
+
+<script>
+  function setupBanner() {
+    const banner = document.querySelector<HTMLVideoElement>('[data-bruna-banner]');
+    if (!banner || banner.dataset.ready) return;
+    banner.dataset.ready = 'true';
+    const desktop = matchMedia('(min-width: 64rem)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function sync() {
+      if (reduced.matches) banner!.pause();
+      else banner!.play().catch(() => {});
+    }
+    function loadVersion() {
+      banner!.src = (desktop.matches ? banner!.dataset.desktop : banner!.dataset.mobile)!;
+      banner!.muted = true;
+      sync();
+    }
+    desktop.onchange = loadVersion;
+    reduced.onchange = sync;
+    loadVersion();
+  }
+  setupBanner();
+  document.addEventListener('astro:page-load', setupBanner);
+</script>

@@ -1,4 +1,5 @@
 ---
+import { safeWebUrl } from '../../utils/escapeHtml.js';
 export interface EventItem {
   id: string | number;
   date: string | number;
@@ -181,15 +182,14 @@ const pastEvents = events.filter(e => e.isPast);
                 {event.isPast ? (
                   <div class="flex items-center gap-1.5 w-full justify-between">
                     {event.videoUrl ? (
-                      <button 
-                        type="button"
+                      <a href={safeWebUrl(event.videoUrl)}
                         data-open-event-video={event.videoUrl}
                         data-event-title={`${event.title} — ${event.location || event.venue || ''}`}
                         data-event-gallery={event.galleryUrl || '/galeria'}
-                        class="text-[9px] bg-slate-800 hover:bg-slate-700 text-gold-bruna font-bold px-2.5 py-1.5 rounded transition-all flex items-center gap-1 cursor-pointer uppercase tracking-wider"
+                        class="min-h-11 text-[9px] bg-slate-800 hover:bg-slate-700 text-gold-bruna font-bold px-2.5 py-1.5 rounded transition-all flex items-center gap-1 cursor-pointer uppercase tracking-wider"
                       >
                         <span>🎬</span> Ver Resumen
-                      </button>
+                      </a>
                     ) : <span class="text-[9px] text-slate-500 font-medium">Show registrado</span>}
 
                     {event.galleryUrl && (

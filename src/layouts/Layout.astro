@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { supabase } from '../services/supabaseClient.js';
+import VideoBanner from '../components/VideoBanner.astro';
 import FeaturedCampaignBanner from '../components/FeaturedCampaignBanner.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 
@@ -273,7 +274,7 @@ const getWhatsAppLink = (phone: string) => {
 
   <!-- Page Content -->
   <main class={`flex-grow pt-20 ${!isContrataciones && !isAdmin ? 'pb-20 md:pb-0' : ''}`}>
-    <FeaturedCampaignBanner />
+    {currentPath.replace(/\/$/, "") !== "/fiesta-aniversario-banda-bruna" && (isAdmin ? <FeaturedCampaignBanner /> : <VideoBanner />)}
     <slot />
   </main>
 

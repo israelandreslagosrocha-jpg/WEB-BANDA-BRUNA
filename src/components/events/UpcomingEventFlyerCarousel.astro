@@ -90,18 +90,16 @@ const hasUpcomingEvents = events.length > 0;
   </section>
 ) : (
   <section class="bg-[#0b132b]/80 border border-white/10 rounded-2xl overflow-hidden shadow-xl flex flex-col">
-    <div class="relative min-h-[360px] flex-1 overflow-hidden">
-      <img
-        src={fallbackImage}
-        alt="Banda Bruna en vivo"
-        class="absolute inset-0 h-full w-full object-cover opacity-85"
-        loading="lazy"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent flex flex-col justify-end p-6">
-        <span class="text-gold-bruna text-[10px] font-extrabold uppercase tracking-[0.25em] mb-1">Banda Bruna en vivo</span>
-        <h3 class="font-title font-extrabold text-xl text-white uppercase leading-tight tracking-wide">Próximas fechas pronto</h3>
-        <p class="text-xs text-slate-300 font-light mt-1 max-w-xs">Estamos preparando nuevas presentaciones. Revisa pronto la agenda oficial.</p>
-      </div>
+    <div class="flex flex-1 items-center justify-center bg-gradient-to-b from-[#35121e] to-slate-950">
+      <video
+        data-christmas-greeting
+        src="https://res.cloudinary.com/dhgifjpkh/video/upload/v1797864816/Banda_Bruna_Navidad_emecny.mp4"
+        poster="https://res.cloudinary.com/dhgifjpkh/video/upload/so_1,w_720/v1797864816/Banda_Bruna_Navidad_emecny.jpg"
+        width="1080" height="1920"
+        class="block w-full max-h-[min(75svh,620px)] object-contain"
+        aria-label="Saludo navideño de Banda Bruna"
+        muted playsinline loop controls preload="metadata"
+      ></video>
     </div>
     <div class="p-4 bg-slate-950/90 border-t border-white/5 flex items-center justify-between gap-3">
       <span class="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Agenda disponible</span>
@@ -114,6 +112,12 @@ const hasUpcomingEvents = events.length > 0;
 
 <script>
   function setupUpcomingEventFlyerCarousels() {
+    const greeting = document.querySelector<HTMLVideoElement>('[data-christmas-greeting]');
+    if (greeting && !greeting.dataset.ready && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      greeting.dataset.ready = 'true';
+      greeting.play().catch(() => { /* Se mantienen disponibles los controles manuales. */ });
+    }
+
     document.querySelectorAll<HTMLElement>('[data-upcoming-flyer-carousel]').forEach((carousel) => {
       if (carousel.dataset.ready === 'true') return;
       carousel.dataset.ready = 'true';

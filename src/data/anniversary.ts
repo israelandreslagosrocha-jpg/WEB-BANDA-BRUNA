@@ -22,16 +22,11 @@ function instagramPost(id: string, firstSlide = false) {
 
 export const anniversary = {
   slug: 'fiesta-aniversario-banda-bruna',
-  title: 'Fiesta Aniversario Banda Bruna',
+  title: 'Así celebramos nuestros 3 años de aniversario | Banda Bruna',
   date: '2026-12-19',
   dateLabel: '19 de diciembre',
-  timeZone: 'America/Santiago',
-  countdownTo: '2026-12-19T00:00:00-03:00',
   photo: '/assets/images/hero/hero_1.webp',
   flyer: '',
-  ticketUrl: 'https://www.passline.com/eventos/aniversario-banda-bruna',
-  ticketLabel: 'Ver entradas en Passline',
-  offer: instagramPost('DgxdjWEsNsA'),
   tvn: instagramPost('DhElsEisxEY'),
   greetings: [
     { name: 'Rancherito del Pueblo', instagram: instagramPost('Dg-lIGpsXFX') },
@@ -49,16 +44,6 @@ export const anniversary = {
       videoUrl: 'https://res.cloudinary.com/dhgifjpkh/video/upload/v1796482354/Saludo_Vicente_Baeza_jlppqv.mp4',
     },
   ] as Greeting[],
-  updates: [
-    { title: 'Aniversario · 07', ...instagramPost('Dg_x2bfBve6') },
-    { title: 'Aniversario · 06', ...instagramPost('Dg2z-HvPaGq') },
-    { title: 'Aniversario · 05', ...instagramPost('DgSl3-sB96n') },
-    { title: 'Aniversario · 04', ...instagramPost('DgLkckRiX2d', true) },
-    { title: 'Aniversario · 03', link: instagramPost('DgLjXmbCb8F', true).link, description: 'Abre esta publicación directamente en Instagram.' },
-    {
-      title: 'Anuncio oficial de la Fiesta Aniversario',
-      description: 'Banda Bruna anuncia su fiesta aniversario del 19 de diciembre.',
-      ...instagramPost('Df8Dm1FiXKF', true),
-    },
-  ] as Update[],
+  // Solo publicaciones posteriores a la fiesta.
+  updates: [] as Update[],
 };

@@ -1,4 +1,5 @@
 ---
+import { safeWebUrl } from '../utils/escapeHtml.js';
 export const prerender = false;
 import Layout from '../layouts/Layout.astro';
 import { supabase } from '../services/supabaseClient.js';
@@ -247,16 +248,15 @@ const getGoogleCalendarUrl = (event: any) => {
                 {event.isPast ? (
                   <div class="flex flex-wrap items-center gap-2.5">
                     {event.videoUrl && (
-                      <button 
-                        type="button"
+                      <a href={safeWebUrl(event.videoUrl)}
                         data-open-event-video={event.videoUrl}
                         data-event-title={`${event.title} — ${event.location || event.venue}`}
                         data-event-gallery={event.galleryUrl || '/galeria'}
-                        class="text-xs bg-slate-800/90 border border-slate-700 hover:border-gold-bruna/50 text-slate-200 hover:text-gold-bruna font-bold px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 shadow uppercase tracking-wider cursor-pointer"
+                        class="min-h-11 text-xs bg-slate-800/90 border border-slate-700 hover:border-gold-bruna/50 text-slate-200 hover:text-gold-bruna font-bold px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 shadow uppercase tracking-wider cursor-pointer"
                         title="Ver video resumen del evento"
                       >
                         <span>🎬</span> Ver Resumen
-                      </button>
+                      </a>
                     )}
                     {event.galleryUrl && (
                       <a 
@@ -546,6 +546,11 @@ const getGoogleCalendarUrl = (event: any) => {
           const videoUrl = el.getAttribute('data-open-event-video');
           const title = el.getAttribute('data-event-title');
           const galleryUrl = el.getAttribute('data-event-gallery');
+          if (el instanceof HTMLAnchorElement) {
+            if (e instanceof MouseEvent && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
+            if (videoUrl && extractYouTubeId(videoUrl)) return;
+            e.preventDefault();
+          }
           if (videoUrl) openModal(videoUrl, title || '', galleryUrl || '');
         });
       });

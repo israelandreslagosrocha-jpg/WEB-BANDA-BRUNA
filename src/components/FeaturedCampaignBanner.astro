@@ -26,10 +26,10 @@ try {
 
 const anniversaryCampaign = {
   id: anniversary.slug,
-  title: anniversary.title,
-  subtitle: 'Oferta final · Venta en puerta el ' + anniversary.dateLabel + '.',
-  button_text: 'VER OFERTA FINAL',
-  button_url: '/' + anniversary.slug + '#oferta-final',
+  title: 'Así celebramos nuestros 3 años de aniversario',
+  subtitle: 'Olimpo Club · Temuco · 19 de diciembre de 2026',
+  button_text: 'REVIVIR LA FIESTA',
+  button_url: '/' + anniversary.slug,
   image_url: anniversary.flyer || anniversary.photo,
   theme: 'anniversary'
 };
@@ -146,7 +146,7 @@ const campaigns = [anniversaryCampaign, veranoCampaign];
               {isAnniversary ? (
                 <>
                   <span class="bg-gradient-to-r from-red-600 to-rose-700 text-white border border-red-400/40 text-[9px] font-extrabold tracking-widest px-2.5 py-0.5 rounded-sm uppercase font-title shadow-md flex items-center gap-1.5">
-                    {anniversary.dateLabel}
+                    Banda Bruna
                   </span>
                 </>
               ) : (

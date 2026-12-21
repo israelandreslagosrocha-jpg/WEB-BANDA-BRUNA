@@ -45,13 +45,12 @@ export const temucosasNews = {
       ],
     },
     {
-      heading: 'Nos vemos el 19 de diciembre en Club Olimpo',
+      heading: 'Tres años de Banda Bruna',
       paragraphs: [
-        'El sábado 19 de diciembre celebramos nuestro tercer aniversario a las 21:00 en Club Olimpo, en Av. San Martín 697, Temuco. Estamos preparando un show especial para celebrar con ustedes y las entradas ya están a la venta en Passline. Si nos acompañaste este año o todavía tienes pendiente vernos en vivo, nos encantaría encontrarnos contigo esa noche.',
+        'El 19 de diciembre celebramos nuestro tercer aniversario en Olimpo Club, Temuco. ¡Gracias a todos los que nos acompañaron!',
       ],
       links: [
-        { href: `/${anniversary.slug}`, label: 'Conoce la fiesta aniversario' },
-        { href: anniversary.ticketUrl, label: 'Comprar entradas en Passline' },
+        { href: `/${anniversary.slug}`, label: 'Así celebramos nuestros tres años' },
       ],
     },
   ],
