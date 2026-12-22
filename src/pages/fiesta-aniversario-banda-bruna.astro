@@ -1,4 +1,5 @@
 ---
+import RecuerdosBB from '../components/RecuerdosBB.astro';
 import PartyControls from '../components/PartyControls.astro';
 import Layout from '../layouts/Layout.astro';
 import { anniversary } from '../data/anniversary';
@@ -52,8 +53,15 @@ const updates = [...anniversary.updates].sort((a, b) => (b.published?.date ?? ''
       </h1>
       <p class="mt-6 font-bold"><time datetime={anniversary.date}>19 de diciembre de 2026</time> · Olimpo Club · Temuco</p>
       <p class="mx-auto mt-5 max-w-2xl text-lg">Gracias a quienes llenaron la pista, cantaron con nosotros y nos mandaron sus saludos desde lejos. ¡Estos tres años de cumbia también son de ustedes!</p>
+      <figure class="mx-auto mt-6 max-w-sm">
+        <video class="mx-auto max-h-[65svh] w-full rounded-2xl bg-black aspect-[9/16]" controls playsinline preload="metadata" aria-label="Tres años de Banda Bruna · Resumen de 2026" poster="https://res.cloudinary.com/dhgifjpkh/video/upload/so_2,w_720,q_auto/v1797963535/RESUMEN_ANIVERSARIO_BB_rnld1c.jpg" src="https://res.cloudinary.com/dhgifjpkh/video/upload/v1797963535/RESUMEN_ANIVERSARIO_BB_rnld1c.mp4"></video>
+        <figcaption class="mt-3 font-bold">Tres años de Banda Bruna · Nuestro 2026</figcaption>
+      </figure>
       <nav aria-label="Recuerdos del aniversario" class="mt-8 flex flex-wrap justify-center gap-3 font-bold">
-        {albums.length > 0 && <a href="#fotos">Ver fotos</a>}
+        <a href="#fotos">Ver fotos</a>
+        <a href="#invitados">Invitados</a>
+        <a href="#pista">En vivo</a>
+        <a href="#prueba">Prueba de sonido</a>
         {updates.length > 0 && <a href="#novedades">Recuerdos</a>}
         <a href="#videos-saludos">Videos de saludos</a>
         <a href="#saludos">Leer y dejar saludos</a>
@@ -63,7 +71,15 @@ const updates = [...anniversary.updates].sort((a, b) => (b.published?.date ?? ''
   </section>
   <div class="party text-white">
     <div class="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-10">
-      {albums.length > 0 && <section id="fotos" class="scroll-mt-24 space-y-8">
+      <div id="fotos" class="scroll-mt-24"><RecuerdosBB group="fotos"/></div>
+      <div id="pista" class="scroll-mt-24"><RecuerdosBB group="fiesta"/></div>
+      <section id="invitados" class="space-y-8 scroll-mt-24">
+        <h2 class="kicker">Invitados especiales</h2>
+        <RecuerdosBB group="rancherito"/>
+        <RecuerdosBB group="lua"/>
+      </section>
+      <div id="prueba" class="scroll-mt-24"><RecuerdosBB group="prueba"/></div>
+      {albums.length > 0 && <section class="scroll-mt-24 space-y-8">
         {albums.map(album => <a class="block" href={`/galeria#album-section-${album.id}`}>
           <h2 class="font-title text-3xl font-bold">{album.title} · Ver álbum ↗</h2>
           <div class="mt-5 flex gap-2">{album.photos.map((photo,i) => <img src={photo} loading="lazy" alt={`Foto ${i+1} de ${album.title}`} class="min-w-0 flex-1 object-cover rounded-xl h-40 sm:h-72" />)}</div>
@@ -92,16 +108,12 @@ const updates = [...anniversary.updates].sort((a, b) => (b.published?.date ?? ''
             ))}
           </div>
       </section>}
-      <section class="text-center">
-        <h2 class="kicker">Invitados especiales</h2>
-        <p class="font-title text-3xl font-bold">Rancherito del Pueblo y Fa.De.Lua</p>
-        <p class="mt-3">Nos acompañaron el ganador de los Premios Temucosas y Fa.De.Lua con su tributo a Selena y Gilda.</p>
-      </section>
       <section id="tvn" aria-labelledby="tvn-title" class="scroll-mt-24 grid items-center gap-6 rounded-3xl border border-pink-400/60 bg-black/40 p-3 sm:p-8 lg:grid-cols-2">
         <div class="text-center py-4">
           <p class="kicker">★ Destacado ★</p>
           <h2 id="tvn-title" class="font-title text-4xl font-black sm:text-5xl">¡Salimos en TVN!</h2>
           <p class="mt-4">Mira nuestra aparición en TVN en la previa del tercer aniversario.</p>
+          <RecuerdosBB group="tvn"/>
           <a href={anniversary.tvn.link.url} target="_blank" rel="noopener noreferrer" class="inline-block mt-5 rounded-full bg-gold-bruna px-5 py-3 text-black font-bold">Ver en Instagram ↗</a>
         </div>
         <iframe data-anniversary-post src={anniversary.tvn.instagramEmbedUrl} title="Banda Bruna en TVN" loading="lazy" class="mx-auto block min-h-[clamp(480px,135vw,740px)] h-[620px] w-full max-w-[540px] rounded-xl bg-white"></iframe>

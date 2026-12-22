@@ -1,0 +1,67 @@
+---
+import { photos, videos } from '../data/recuerdosBB.json';
+const { group } = Astro.props;
+const sets = {
+  fiesta: ['La fiesta en Olimpo Club', 'Banda Bruna en vivo y la pista a puro baile', 'Bruna_y_publico|Pantalla_del_club'],
+  rancherito: ['Rancherito del Pueblo', 'Ganador de los Premios Temucosas', 'Rancherito'],
+  lua: ['Fa.De.Lua', 'Tributo a Selena y Gilda', 'Fa_De_Lua'],
+  prueba: ['Prueba de sonido', 'Antes de abrir las puertas · Montaje y preparativos', 'Prueba_de_sonido'],
+  fotos: ['Fotos de la celebración', '19 de diciembre · Temuco', ''],
+  tvn: ['En televisión', 'TVN', 'TVN']
+};
+const [title, subtitle, pattern] = sets[group as keyof typeof sets];
+const photo = group === 'fotos';
+const items = photo ? photos : videos.filter(url => new RegExp(pattern,'i').test(url));
+const image = (src:string,w:number) => src.replace('/upload/', '/upload/'+(/IMG_(4090|4093|4098|4102)_/.test(src)?'a_270/':'')+'c_limit,w_'+w+',q_auto,f_auto/');
+const poster = (src:string) => src.replace('/upload/','/upload/so_1,w_600,q_auto/').replace(/\.\w+$/,'.jpg');
+---
+<section aria-label={title} class="space-y-3 text-left">
+  {group !== 'tvn' && <header><p class="text-sm font-bold text-gold-bruna">{subtitle}</p><h3 class="font-title text-3xl font-bold">{title}</h3></header>}
+  {!photo && items.length>1 && <div class="flex gap-2 justify-end"><button data-slide="-1" aria-label={'Video anterior de '+title}>←</button><button data-slide="1" aria-label={'Siguiente video de '+title}>→</button></div>}
+  <div class:list={['clips', {photos:photo}]}>
+    {items.map((url,i)=>photo ?
+      <a href={image(url,2000)} data-bb-photo><img src={image(url,640)} loading="lazy" alt={'Aniversario de Banda Bruna en Olimpo Club · Foto '+(i+1)} /></a> :
+      <figure><video controls playsinline preload="none" poster={poster(url)} aria-label={title+' · Video '+(i+1)} ><source src={url.replace(/\.mov$/i,".mp4")} type="video/mp4"/>{/\.mov$/i.test(url) && <source src={url}/>}</video><figcaption>{url.includes('Pantalla')?'Pantallas del club':title} · {i+1}</figcaption></figure>)}
+  </div>
+  {photo && <dialog id="bb-viewer" aria-label="Fotos del aniversario"><button data-close aria-label="Cerrar">×</button><img alt=""/><footer><button data-prev aria-label="Anterior">←</button><span aria-live="polite"></span><button data-next aria-label="Siguiente">→</button></footer></dialog>}
+</section>
+<style>
+.clips{display:grid;grid-auto-flow:column;grid-auto-columns:min(76vw,310px);gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;scrollbar-color:#efba50 #301227}
+.clips>*{scroll-snap-align:start}
+video,img{width:100%;border-radius:1rem;background:#070509}
+video{display:block;width:100%;height:min(60vh,480px);object-fit:contain}
+figcaption{font-size:.88rem;margin-top:.4rem}
+.photos{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(42%,175px),1fr));gap:.5rem}
+.photos img{aspect-ratio:1;object-fit:cover}
+dialog{margin:auto;background:#100814;color:white;border-radius:1rem;padding:.5rem;max-width:96vw}
+dialog::backdrop{background:#000e}
+dialog img{height:72dvh;object-fit:contain}
+footer{display:flex;align-items:center;justify-content:space-between}
+button{background:#efba50;color:black;font-size:1.6rem;border-radius:50%;width:44px;height:44px;cursor:pointer}
+[data-close]{position:absolute;right:.75rem;top:.75rem}
+</style>
+<script>
+document.querySelectorAll<HTMLButtonElement>('[data-slide]').forEach(b=>b.onclick=()=>{
+ const list=b.closest('section')!.querySelector<HTMLElement>('.clips')!;
+ const cards=list.querySelectorAll('figure');
+ const step=cards[1].offsetLeft-cards[0].offsetLeft;
+ list.scrollBy({left:step*Number(b.dataset.slide),behavior:'smooth'});
+});
+const box=document.querySelector<HTMLDialogElement>('#bb-viewer');
+if(box){
+ const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-bb-photo]'));
+ let idx=0;
+ function show(i:number){
+   idx=(i+links.length)%links.length;
+   const img=box!.querySelector('img')!;
+   img.src=links[idx].href;img.alt=links[idx].querySelector('img')!.alt;
+   box!.querySelector('span')!.textContent=(idx+1)+' / '+links.length;
+ }
+ links.forEach((l,i)=>l.onclick=e=>{e.preventDefault();show(i);box.showModal()});
+ box.querySelector('[data-close]')!.addEventListener('click',()=>box.close());
+ box.querySelector('[data-next]')!.addEventListener('click',()=>show(idx+1));
+ box.querySelector('[data-prev]')!.addEventListener('click',()=>show(idx-1));
+ box.onkeydown=e=>{if(e.key==='ArrowRight')show(idx+1);if(e.key==='ArrowLeft')show(idx-1)};
+}
+document.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement)document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})},true);
+</script>
