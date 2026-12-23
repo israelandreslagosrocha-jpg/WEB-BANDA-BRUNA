@@ -4,6 +4,7 @@
 export const prerender = false;
 
 import Layout from '../layouts/Layout.astro';
+import expoNavidad from '../data/expoNavidad.json';
 import staticAlbums from '../data/albums.json';
 import { supabase } from '../services/supabaseClient.js';
 
@@ -29,6 +30,11 @@ try {
   }
 } catch (e) {
   albums = staticAlbums;
+}
+
+// El álbum del panel tiene prioridad si se incorpora con el mismo nombre o identificador.
+if (!albums.some(a => a.id === expoNavidad.id || a.title.trim().toUpperCase() === expoNavidad.title)) {
+  albums = [expoNavidad, ...albums];
 }
 
 // Excluimos la foto 7 del array de fotos locales [1, 2, 3, 4, 5, 6, 8, 9, 10]
@@ -101,7 +107,7 @@ const generalPhotos = [1, 2, 3, 4, 5, 6, 8, 9, 10].map((num) => ({
                   <img 
                     src={photoUrl} 
                     alt={`${album.title} - Foto de presentación en vivo`} 
-                    class="w-full h-full object-cover group-hover:scale-[1.03] transition-all duration-500 pointer-events-none" 
+                    class:list={['w-full h-full transition-all duration-500 pointer-events-none', album.id === expoNavidad.id ? 'object-contain bg-black' : 'object-cover group-hover:scale-[1.03]']}
                     loading="lazy"
                   />
                   <!-- Efecto Hover / Detalle Lupa -->
